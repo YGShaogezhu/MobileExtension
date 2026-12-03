@@ -1,0 +1,8 @@
+{
+	"name": "手杀武将",
+	"intro": "按手杀分包重建武将包；可通过 overrides.js 覆盖武将数据与技能逻辑。",
+	"author": "缘阁少阁主",
+	"diskURL": "",
+	"forumURL": "",
+	"version": "1.1.3"
+}
