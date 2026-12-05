@@ -1,15 +1,12 @@
-import { lib, game, ui, get, ai, _status } from "../../noname.js";
+import { lib, game, get, _status } from "../../noname.js";
 import dzxy from "./class/Dzxy.js";
 import { banChar } from "./class/Banchar.js";
 import { ChooseChar_mod } from "./class/ChooseChar_mod.js";
 import { ChooseChar } from "./class/ChooseChar.js";
 import { PWGrade, GradeImg } from "./class/PWGrade.js";
-import { Other } from "./class/other.js";
-import { charPage, skinPage } from "./class/Char_skin.js";
+import { skinPage } from "./class/Char_skin.js";
 import { wujiangPage } from "./class/Wujiang_page.js";
-import { Dsplash } from "./class/Dsplash.js";
-import { Character3 } from "./class/Mvp.js";
-const DZXY_VERSION = "1.2";
+const DZXY_VERSION = "1.0";
 //自用
 // import { personalModule } from "./personalModule/ext.js";
 
@@ -93,7 +90,7 @@ game.import("extension", function () {
           skinPage.open();
         },
       },
-   
+      
       /**
        * 禁将功能
        */
