@@ -1,0 +1,235 @@
+/* 十周年 */
+#window>#arena[data-new-decade-style="on"]>.player>.primary-avatar[data-loutou="shizhounian"] {
+	height: 192px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="on"]>.player>.primary-avatar[data-loutou="shousha"] {
+	height: 207px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="on"]>.player>.deputy-avatar[data-loutou="shizhounian"] {
+	height: 192px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="on"]>.player>.deputy-avatar[data-loutou="shousha"] {
+	height: 207px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="on"]>.player>.primary-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+#window>#arena[data-new-decade-style="on"]>.player>.deputy-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+
+
+
+/* 新手杀 */
+#window>#arena[data-new-decade-style="off"]>.player>.primary-avatar[data-loutou="shizhounian"] {
+	height: 183px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="off"]>.player>.primary-avatar[data-loutou="shousha"] {
+	height: 195px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="off"]>.player>.deputy-avatar[data-loutou="shizhounian"] {
+	height: 183px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#duor-clip);
+}
+#window>#arena[data-new-decade-style="off"]>.player>.deputy-avatar[data-loutou="shousha"] {
+	height: 195px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#duor-clip);
+}
+#window>#arena[data-new-decade-style="off"]>.player>.primary-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+#window>#arena[data-new-decade-style="off"]>.player>.deputy-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+
+/* 旧手杀 */
+#window>#arena[data-new-decade-style="othersOn"]>.player>.primary-avatar[data-loutou="shizhounian"] {
+	height: 183px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="othersOn"]>.player>.primary-avatar[data-loutou="shousha"] {
+	height: 195px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="othersOn"]>.player>.deputy-avatar[data-loutou="shizhounian"] {
+	height: 183px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#duor-clip);
+}
+#window>#arena[data-new-decade-style="othersOn"]>.player>.deputy-avatar[data-loutou="shousha"] {
+	height: 195px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#duor-clip);
+}
+#window>#arena[data-new-decade-style="othersOn"]>.player>.primary-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+#window>#arena[data-new-decade-style="othersOn"]>.player>.deputy-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+
+
+
+/* OL */
+#window>#arena[data-new-decade-style="onlineUI"]>.player>.primary-avatar[data-loutou="shizhounian"] {
+	height: 180px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="onlineUI"]>.player>.primary-avatar[data-loutou="shousha"] {
+	height: 197px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="onlineUI"]>.player>.deputy-avatar[data-loutou="shizhounian"] {
+	height: 180px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#duor-clip);
+}
+#window>#arena[data-new-decade-style="onlineUI"]>.player>.deputy-avatar[data-loutou="shousha"] {
+	height: 197px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#duor-clip);
+}
+#window>#arena[data-new-decade-style="onlineUI"]>.player>.primary-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+#window>#arena[data-new-decade-style="onlineUI"]>.player>.deputy-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+
+
+
+/* 一将成名 */
+#window>#arena[data-new-decade-style="othersOff"]>.player>.primary-avatar[data-loutou="shizhounian"] {
+	height: 192px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="othersOff"]>.player>.primary-avatar[data-loutou="shousha"] {
+	height: 207px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="othersOff"]>.player>.deputy-avatar[data-loutou="shizhounian"] {
+	height: 192px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#duor-clip);
+}
+#window>#arena[data-new-decade-style="othersOff"]>.player>.deputy-avatar[data-loutou="shousha"] {
+	height: 207px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#duor-clip);
+}
+#window>#arena[data-new-decade-style="othersOff"]>.player>.primary-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+#window>#arena[data-new-decade-style="othersOff"]>.player>.deputy-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+
+
+
+/* 欢杀 */
+#window>#arena[data-new-decade-style="babysha"]>.player>.primary-avatar[data-loutou="shizhounian"] {
+	height: 192px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="babysha"]>.player>.primary-avatar[data-loutou="shousha"] {
+	height: 207px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#solo-clip);
+}
+#window>#arena[data-new-decade-style="babysha"]>.player>.deputy-avatar[data-loutou="shizhounian"] {
+	height: 192px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#duor-clip);
+}
+#window>#arena[data-new-decade-style="babysha"]>.player>.deputy-avatar[data-loutou="shousha"] {
+	height: 207px;
+	clip-path: url(#solo-clip);
+	/*新增*/
+	-webkit-clip-path: url(#duor-clip);
+}
+#window>#arena[data-new-decade-style="babysha"]>.player>.primary-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}
+#window>#arena[data-new-decade-style="babysha"]>.player>.deputy-avatar[data-loutou="none"] {
+	height: 100%;
+	clip-path: none;
+	/*新增*/
+	-webkit-clip-path: none;
+}

@@ -1,0 +1,525 @@
+/* 武将页面（新版图集 wujiang） */
+
+.wj-screen {
+	position: fixed;
+	font-family: shousha;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: #000 center/cover no-repeat;
+	z-index: 104;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.wj-screen .wj-bg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	background: center/cover no-repeat;
+}
+
+.wj-stage {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.wj-stage>* {
+	position: absolute;
+}
+
+.wj-sprite {
+	position: absolute;
+	background-repeat: no-repeat;
+	pointer-events: none;
+}
+
+.wj-text {
+	color: #ffe4b5;
+	white-space: nowrap;
+}
+
+/* ---------- 顶部信息栏 ---------- */
+
+.wj-header .wj-el {
+	position: absolute;
+}
+
+.wj-force-text {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px;
+	color: #d8d8d8;
+	letter-spacing: 1px;
+}
+
+.wj-hun-num {
+	position: absolute;
+	text-align: center;
+	font-size: 13px;
+	color: #d8d8d8;
+}
+
+/* ---------- 右上按钮 ---------- */
+
+.wj-btn {
+	position: absolute;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.wj-btn>* {
+	pointer-events: none;
+}
+
+.wj-btn-ban-label {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 15px;
+	color: #ffe4b5;
+	text-shadow: 0 1px 2px #000;
+}
+
+.wj-ban-arrow {
+	position: absolute;
+	top: 50%;
+}
+
+.wj-search-mask {
+	position: absolute;
+	/* 和 search_btn 贴图内部底色一致（图集里量到的是 rgb(13,13,21)），用来盖掉烘在图里的旧“搜索”字样 */
+	background: #0d0d15;
+}
+
+.wj-search-label {
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	padding-left: 14px;
+	font-size: 15px;
+	color: #ffe4b5;
+}
+
+/* ---------- 左侧列表 ---------- */
+
+.wj-tab {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 19px;
+	color: #c6b184;
+	cursor: pointer;
+	pointer-events: auto;
+	text-shadow: 0 1px 1px rgba(37, 26, 15, 0.45);
+}
+
+.wj-tab .wj-tab-count {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 62%;
+	text-align: center;
+	font-size: 11px;
+	color: #c6b184;
+	text-shadow: none;
+}
+
+/* 选中态靠金色底图区分，文字颜色保持一致 */
+
+/* 热门/全部是双层贴图，靠透明度切换，避免点一下闪一下 */
+.wj-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+	transition: none !important;
+}
+
+.wj-layer-on {
+	opacity: 0;
+}
+
+.wj-tab.active>.wj-layer-on {
+	opacity: 1;
+}
+
+.wj-tab.active>.wj-layer-off {
+	opacity: 0;
+}
+
+.wj-sprite,
+.wj-img {
+	transition: none !important;
+	animation: none !important;
+}
+
+.wj-faction.active {
+	color: #fff3cf;
+}
+
+/* 旋转帧内部是绝对定位的精灵层，文字必须显式提到上层 */
+.wj-tab .wj-tab-label,
+.wj-faction .wj-faction-name,
+.wj-faction .wj-faction-count {
+	position: relative;
+	z-index: 2;
+}
+
+.wj-hot-tag {
+	position: absolute;
+	z-index: 3;
+	pointer-events: none;
+}
+
+.wj-packs {
+	position: absolute;
+	overflow-y: auto;
+	overflow-x: hidden;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: none;
+}
+
+.wj-packs::-webkit-scrollbar,
+.wj-grid::-webkit-scrollbar {
+	width: 0 !important;
+	height: 0 !important;
+	background: transparent !important;
+	display: none !important;
+}
+
+.wj-packs .wj-tab {
+	left: 0;
+	font-size: 17px;
+}
+
+/* ---------- 右侧势力 ---------- */
+
+.wj-factions {
+	position: absolute;
+	overflow-y: auto;
+	overflow-x: hidden;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: none;
+}
+
+.wj-factions::-webkit-scrollbar {
+	width: 0 !important;
+	height: 0 !important;
+	background: transparent !important;
+	display: none !important;
+}
+
+.wj-faction {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	pointer-events: auto;
+	color: #ffe4b5;
+}
+
+/* 按钮底下的贴图层（拉伸在这一层做，文字不受影响） */
+.wj-faction .wj-faction-bg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	background-repeat: no-repeat;
+	pointer-events: none;
+	z-index: 1;
+}
+
+/* 带图标卡槽的横版按钮 */
+.wj-faction.icon-btn {
+	padding: 0;
+}
+
+.wj-faction.icon-btn .wj-faction-count {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	white-space: nowrap;
+	line-height: 1;
+	padding-left: 0;
+}
+
+/* 纯文字的券形按钮：名字在上、小号数字在下 */
+.wj-faction.plain .wj-faction-count {
+	margin-top: 0;
+	padding-left: 0;
+}
+
+.wj-faction.plain .wj-faction-name,
+.wj-faction.plain .wj-faction-count {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	line-height: 1;
+	color: #cfc09a;
+}
+
+.wj-faction.plain .wj-faction-name {
+	max-width: none;
+}
+
+.wj-faction .wj-faction-name {
+	font-size: 15px;
+	/* 分类名可能是一个没翻译的 sort id（比如 standard_default），裁到按钮里，别溢出去 */
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wj-faction .wj-faction-count {
+	font-size: 25px;
+	font-family: shousha;
+	padding-left: 14%; 
+	color: #cfc6b8;
+}
+
+/* 选中态：底图换成 clt_lvl3_btn2_fg（金色），这里只提亮文字 */
+.wj-faction.active {
+	color: #fff3cf;
+}
+
+.wj-faction.icon-btn.active {
+	filter: none;
+}
+
+/* 卡槽里的图标（image/wujiang/deng/<名字>.png），位置和尺寸在 layoutFactions 里算 */
+.wj-faction .wj-faction-icon {
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	pointer-events: none;
+	z-index: 3;
+}
+
+/* ---------- 武将网格 ---------- */
+
+.wj-grid {
+	position: absolute;
+	overflow-y: auto;
+	overflow-x: hidden;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: none;
+}
+
+.wj-grid::-webkit-scrollbar {
+	width: 0;
+}
+
+.wj-card {
+	position: absolute;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.wj-card .wj-card-avatar {
+	position: absolute;
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: cover;
+}
+
+/* 露头图顶对齐：cover 默认居中会把头顶露出部分裁掉一截，改为从顶部对齐，裁切只发生在底部 */
+.wj-card .wj-card-avatar[data-loutou] {
+	background-position: center top;
+}
+
+/* 十周年UI的露头图：顶部按 solo-clip 挖出凹口，和斗转星移选将界面一致 */
+.wj-card .wj-card-avatar[data-loutou='shizhounian'] {
+	clip-path: url(#solo-clip);
+	-webkit-clip-path: url(#solo-clip);
+}
+
+.wj-card .wj-card-name {
+	position: absolute;
+	text-align: center;
+	font-size: 13px;
+	line-height: 1.02;
+	/* 和选将界面的武将名保持一致 */
+	color: #e4e9e2;
+	text-shadow: 0 0 0.2px #798f71, 0 0 0.2px #798f71;
+	pointer-events: none;
+}
+
+.wj-card .wj-card-stars {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	pointer-events: none;
+}
+
+.wj-card .wj-card-star {
+	background-repeat: no-repeat;
+}
+
+/* 品质角标：图来自斗转星移自带的 rarity_*.png，位置/尺寸在 layoutCard 里给 */
+.wj-card .wj-card-rarity {
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	pointer-events: none;
+	z-index: 3;
+}
+
+/* 分组标题：金色描边文字居中，两侧使用 clt_group_bg.png 装饰 */
+.wj-card-header {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.55em;
+	color: #c0984f;
+	line-height: 1;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* 两侧分隔线：左侧镜像，形成「＜ 文字 ＞」的观感 */
+.wj-card-header-line {
+	/* 覆盖游戏的 div { position: absolute }，否则无法分配 flex 宽度。 */
+	position: relative;
+	flex: 1 1 0;
+	min-width: 0;
+	align-self: center;
+	height: 1.1em;
+	background-image: url("../image/wujiang/clt_group_bg.png");
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+}
+
+.wj-card-header-line.left {
+	transform: scaleX(-1);
+}
+
+/* 金色字面、深褐色外描边；与左右装饰在同一水平线上 */
+.wj-card-header-text {
+	position: relative;
+	z-index: 0;
+	flex: none;
+	color: #c99b45;
+	font-family: shousha;
+	font-weight: bold;
+	letter-spacing: 0.06em;
+	text-shadow: 0 0.06em 0.06em rgba(0, 0, 0, 0.55);
+}
+
+/* 深色包围圈：垫在文字下面（z-index:-1），骑在字形边缘上，露出来的外半圈就是包围色 */
+.wj-card-header-text::before {
+	content: attr(data-text);
+	position: absolute;
+	left: 0;
+	top: 0;
+	color: transparent;
+	-webkit-text-stroke: 0.14em #291707;
+	z-index: -1;
+	pointer-events: none;
+}
+
+/* 右下角手杀系列角标（界/神/谋/SP…），图在十周年UI 里 */
+.wj-card .wj-card-jiaobiao {
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	pointer-events: none;
+	z-index: 3;
+}
+
+.wj-card .wj-card-shade {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	background: #000;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.wj-card.banned .wj-card-shade {
+	opacity: .55;
+}
+
+.wj-card .wj-card-check {
+	position: absolute;
+	background-repeat: no-repeat;
+	display: none;
+	pointer-events: none;
+}
+
+.wj-card.checked .wj-card-check {
+	display: block;
+}
+
+/* ---------- 右下角菜单 ---------- */
+
+.wj-menu-btn {
+	position: absolute;
+	cursor: pointer;
+	pointer-events: auto;
+	z-index: 42;
+	transform-origin: center;
+}
+
+.wj-menu-bg {
+	z-index: 41;
+	pointer-events: none;
+}
+
+.wj-menu-panel {
+	position: absolute;
+	display: none;
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	pointer-events: auto;
+	z-index: 40;
+}
+
+.wj-menu-panel.show {
+	display: block;
+}
+
+.wj-menu-panel .wj-menu-item {
+	position: absolute;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+/* ---------- 提示 ---------- */
+
+.wj-empty {
+	position: absolute;
+	left: 247px;
+	top: 60px;
+	color: #b9ab92;
+	font-size: 14px;
+}
