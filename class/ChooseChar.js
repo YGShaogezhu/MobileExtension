@@ -401,6 +401,7 @@ export class ChooseChar {
   }
   /**清除整个页面 */
   clearPage() {
+    this.closeVersionPicker();
     this._submitting = false;
     this.bigBg.remove();
     delete this.bigBg;
@@ -706,8 +707,16 @@ export class ChooseChar {
     });
   }
   /**选中武将 */
-  selectChar(char, event) {
+  selectChar(char, event, versionChosen = false) {
     event.stopPropagation();
+    if (this._submitting) return;
+    if (!versionChosen && lib.config.mode === 'identity' && !_status.connectMode) {
+      const versions = this.getCharacterVersions(char.ID);
+      if (versions.length > 1) {
+        this.openVersionPicker(char, versions);
+        return;
+      }
+    }
     this.deleteSkillTip();
     if (!char.ele.classList.contains('dz_selected')) {
       char.ele.classList.add('dz_selected');
@@ -749,6 +758,140 @@ export class ChooseChar {
       this.selectedList.shift();
     }
     this.checkOK();
+  }
+  /**从任意版本反查同名武将；使用原始姓名，不受隐藏前缀设置影响。 */
+  getCharacterVersions(id) {
+    const isGod = member => {
+      const character = lib.character[member];
+      const group = character?.group ?? character?.[1];
+      return group === 'shen' || (Array.isArray(group) && group.includes('shen'));
+    };
+    //神将保持原来的选将流程，不加入普通武将的同名版本选择。
+    if (isGod(id)) return [id];
+    const family = new Set([id]);
+    const names = new Set();
+    const groups = Object.entries(lib.characterReplace || {});
+    let size;
+    do {
+      size = family.size;
+      for (const member of family) {
+        const name = get.rawName(member, true);
+        if (name) names.add(name);
+      }
+      for (const [source, versions] of groups) {
+        if (family.has(source) || versions.some(member => family.has(member))) {
+          if (!isGod(source)) family.add(source);
+          versions.forEach(member => {
+            if (!isGod(member)) family.add(member);
+          });
+        }
+      }
+      for (const member of Object.keys(lib.character)) {
+        if (!isGod(member) && names.has(get.rawName(member, true))) family.add(member);
+      }
+    } while (family.size !== size);
+    const occupied = new Set();
+    for (const player of [...(game.players || []), ...(game.dead || [])]) {
+      for (const name of [player.name, player.name1, player.name2]) {
+        if (name) occupied.add(name);
+      }
+    }
+    for (const char of this.selectedList) {
+      if (char.ID !== id) occupied.add(char.ID);
+    }
+    return [...family].filter(member => member === id || (
+      lib.character[member] && !occupied.has(member) &&
+      !lib.filter.characterDisabled(member) && !lib.filter.characterDisabled2(member)
+    ));
+  }
+  closeVersionPicker() {
+    this.versionAnimations?.forEach(animation => animation.cancel());
+    delete this.versionAnimations;
+    this.versionPicker?.remove();
+    delete this.versionPicker;
+  }
+  /**从点击的卡牌位置叠起，再向中央展开；坐标换算兼容选将页的 zoom。 */
+  animateVersionPicker(overlay, cards, sourceRect) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const elements = [...cards.children];
+    if (!elements.length || !elements[0].animate) return;
+    overlay.classList.add('dz-version-opening');
+    const animations = [];
+    animations.push(overlay.animate([
+      { backgroundColor: 'rgba(0, 0, 0, 0)' },
+      { backgroundColor: 'rgba(0, 0, 0, .72)' },
+    ], { duration: 180, fill: 'backwards' }));
+    //先读取所有终点，避免前一张的动画影响后续卡牌的测量。
+    const targets = elements.map(element => element.getBoundingClientRect());
+    elements.forEach((element, index) => {
+      const target = targets[index];
+      const zoom = target.width / element.offsetWidth || 1;
+      const stackOffset = (index - (elements.length - 1) / 2) * 5;
+      const x = (sourceRect.left + sourceRect.width / 2 - target.left - target.width / 2) / zoom + stackOffset;
+      const y = (sourceRect.top + sourceRect.height / 2 - target.top - target.height / 2) / zoom;
+      const scale = sourceRect.width / target.width || 1;
+      animations.push(element.animate([
+        { transform: `translate(${x}px, ${y}px) scale(${scale})` },
+        { transform: 'translate(0, 0) scale(1)' },
+      ], {
+        duration: 780,
+        easing: 'cubic-bezier(.32, .08, .24, 1)',
+        fill: 'backwards',
+      }));
+    });
+    this.versionAnimations = animations;
+    Promise.all(animations.map(animation => animation.finished)).then(() => {
+      if (this.versionPicker !== overlay) return;
+      overlay.classList.remove('dz-version-opening');
+      delete this.versionAnimations;
+    }).catch(() => { /*关闭弹窗会主动取消动画。*/ });
+  }
+  /**同名版本在遮罩上居中排列，点击空白处返回。 */
+  openVersionPicker(char, versions) {
+    this.closeVersionPicker();
+    this.deleteSkillTip();
+    const sourceRect = char.ele.getBoundingClientRect();
+    const overlay = ui.create.div('.dz-version-picker', this.isfree ? this.subBg : this.bigBg);
+    this.versionPicker = overlay;
+    overlay.addEventListener('click', event => {
+      event.stopPropagation();
+      this.closeVersionPicker();
+    });
+    const panel = ui.create.div('.dz-version-panel', overlay);
+    panel.addEventListener('click', event => event.stopPropagation());
+    const cards = ui.create.div('.dz-version-cards', panel);
+    for (const id of versions) {
+      const card = new Character2(id);
+      card.showHp();
+      card.addLongPress();
+      card.setParentNode(cards);
+      card.setClick(event => {
+        event.stopPropagation();
+        if (this._submitting) return;
+        if (id === char.ID && this.requireNum > 1 && this.selectedList.includes(char)) {
+          this.closeVersionPicker();
+          this.selectChar(char, event, true);
+          return;
+        }
+        const replacement = char instanceof Character2 ? new Character2(id) : new Character(id);
+        if (replacement instanceof Character2) {
+          replacement.showHp();
+          replacement.showframex();
+          replacement.addLongPress();
+          replacement.addTouchWhitening();
+          if (char.change.style.display !== 'none') this.setCharChange(replacement);
+        } else {
+          replacement.capt = char.capt;
+        }
+        replacement.setClick(evt => this.selectChar(replacement, evt));
+        char.ele.replaceWith(replacement.ele);
+        this.selectedList = this.selectedList.filter(selected => selected !== char);
+        this.closeVersionPicker();
+        this.selectChar(replacement, event, true);
+        if (this.requireNum === 1) this.createOK_click();
+      });
+    }
+    this.animateVersionPicker(overlay, cards, sourceRect);
   }
   /**进去自由选将界面时对已选武将的处理 */
   handleSelected1() {

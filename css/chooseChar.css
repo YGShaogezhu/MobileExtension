@@ -1,3 +1,51 @@
+/* 军争同名武将版本选择 */
+.dz-version-picker {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, .72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dz-version-panel {
+  position: relative;
+  width: 92%;
+  max-height: 90%;
+  overflow: auto;
+  text-align: center;
+}
+.dz-version-cards {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px 24px;
+  padding: 24px 12px;
+}
+.dz-version-cards .wujiang-char-base-back {
+  position: relative;
+  flex: 0 0 150px;
+  width: 150px;
+  height: calc(150px * 234 / 176);
+  text-align: left;
+  cursor: pointer;
+}
+.dz-version-cards .wujiang-char-frame {
+  left: 0;
+  top: 0;
+}
+.dz-version-opening .dz-version-panel {
+  overflow: visible;
+}
+.dz-version-opening .wujiang-char-base-back {
+  pointer-events: none;
+  will-change: transform;
+}
+.dz-version-cards .wujiang-char-base-back:hover {
+  filter: brightness(1.15);
+}
+
 /* 隐藏dialog */
 .dialog-hide {
   visibility: hidden !important;
@@ -222,7 +270,7 @@
   width: 14%;
   height: 60%;
   left: 3.5%;
-  bottom: 2%;
+  bottom: 3%;
   align-items: center;
   font-family: 'shousha';
   font-size: 18px;
@@ -230,8 +278,14 @@
 
 .wujiang-char-hpImg {
   position: relative;
-  padding: 50%;
+  /* 图案与实际占位一起缩小，避免缩放后留下过大的竖向空隙。 */
+  padding: 42%;
   background: url('../image/chooseCharacter/game_blood_gray.png') no-repeat center/contain;
+}
+
+/* 只收紧连续勾玉，数字血量和护甲不受影响。 */
+.wujiang-char-hpImg + .wujiang-char-hpImg {
+  margin-bottom: -5%;
 }
 
 .wujiang-char-hpImg::after {
@@ -239,7 +293,7 @@
   content: '';
   width: 100%;
   height: 100%;
-  left: 0.3px;
+  left: 0;
   top: 0px;
 }
 
