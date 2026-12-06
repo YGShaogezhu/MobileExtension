@@ -759,10 +759,79 @@ export class ChooseChar {
     }
     this.checkOK();
   }
+  captureCharacterVersions() {
+    this.characterVersionGroups ??= {};
+    for (const [source, versions] of Object.entries(lib.characterReplace || {})) {
+      this.characterVersionGroups[source] = [...new Set([
+        ...(this.characterVersionGroups[source] || []), ...versions,
+      ])];
+    }
+  }
+  getVersionPack(id) {
+    return Object.keys(lib.characterPack || {}).find(pack =>
+      !pack.startsWith('mode_') && lib.characterPack[pack]?.[id]);
+  }
+  getVersionCharacter(id) {
+    return lib.character[id] || lib.characterPack?.[this.getVersionPack(id)]?.[id];
+  }
+  isVersionBanned(id) {
+    return !!(lib.config.banned?.includes(id) || lib.config[`${lib.config.mode}_banned`]?.includes(id) ||
+      (!lib.character[id] && this.getVersionCharacter(id)));
+  }
+  /**允许解除手动禁将或开启已载入的包，不绕过隐藏、AI、双将及模式限制。 */
+  canOpenCharacterVersion(id) {
+    const character = this.getVersionCharacter(id);
+    if (!character || character.group === 'shen' || character[1] === 'shen' ||
+      character.isUnseen || character.isAiForbidden || lib.config.forbidai?.includes(id)) return false;
+    //未开启的包仍保留在 characterPack 中，但不在 character 中；不能直接交给
+    //characterDisabled2 判断，否则会被当作不存在。保留其隐藏/特殊角色限制。
+    const tags = character[4] || [];
+    if (character.isMinskin || character.isBoss || character.isHiddenBoss ||
+      ['unseen', 'forbidai', 'minskin', 'boss', 'hiddenboss'].some(tag => tags.includes(tag))) return false;
+    if (lib.character[id] && lib.filter.characterDisabled2(id)) return false;
+    if (lib.characterFilter[id] && !lib.characterFilter[id](get.mode())) return false;
+    if (get.config('double_character') && lib.config.forbiddouble?.includes(id)) return false;
+    return true;
+  }
+  enableCharacterVersion(id) {
+    if (_status.connectMode || lib.config.mode !== 'identity' || !this.canOpenCharacterVersion(id)) return false;
+    const pack = this.getVersionPack(id);
+    const character = this.getVersionCharacter(id);
+    //只把点击的版本补入本局；包内其他武将仍保留各自的禁用设置。
+    lib.character[id] = character;
+    const saveConfig = (key, value) => (dzxy.originSaveConfig || game.saveConfig).call(game, key, value);
+    if (pack && !lib.config.characters.includes(pack)) {
+      saveConfig('characters', [...lib.config.characters, pack]);
+    }
+    //创建新列表保护其他模式，再让当前模式与运行时共用同一份禁将状态。
+    const modeKey = `${lib.config.mode}_banned`;
+    const banned = [...new Set([...(lib.config.banned || []), ...(lib.config[modeKey] || [])])].filter(name => name !== id);
+    saveConfig(modeKey, banned);
+    lib.config.banned = lib.config[modeKey];
+    const planIndex = lib.config[`${dzxy.dz}modePlan`]?.[lib.config.mode];
+    const planKey = `plan${planIndex}`;
+    const plan = lib.config[`${dzxy.dz}${planKey}`];
+    //方案4的列表是“仅点将可用”，并非普通禁将名单。
+    if (plan && Number(planIndex) !== 4 && Array.isArray(plan.banList)) {
+      const updated = { ...plan, banList: plan.banList.filter(name => name !== id) };
+      if (pack && Array.isArray(plan.pack)) updated.pack = [...new Set([...plan.pack, pack])];
+      lib.config[`${dzxy.dz}${planKey}`] = updated;
+      dzxy.saveCF(planKey, updated);
+    }
+    //补回本局被过滤掉的版本，后续选择和 sourceCharacter 查询才能立即识别。
+    for (const [source, versions] of Object.entries(this.characterVersionGroups || {})) {
+      if (source === id || versions.includes(id)) {
+        const current = lib.characterReplace[source] || (lib.characterReplace[source] = []);
+        if (!current.includes(id)) current.push(id);
+      }
+    }
+    delete this.allRepChar;
+    return !lib.filter.characterDisabled(id) && !lib.filter.characterDisabled2(id);
+  }
   /**从任意版本反查同名武将；使用原始姓名，不受隐藏前缀设置影响。 */
   getCharacterVersions(id) {
     const isGod = member => {
-      const character = lib.character[member];
+      const character = this.getVersionCharacter(member);
       const group = character?.group ?? character?.[1];
       return group === 'shen' || (Array.isArray(group) && group.includes('shen'));
     };
@@ -770,7 +839,12 @@ export class ChooseChar {
     if (isGod(id)) return [id];
     const family = new Set([id]);
     const names = new Set();
-    const groups = Object.entries(lib.characterReplace || {});
+    const available = new Set(Object.keys(lib.character));
+    for (const [pack, characters] of Object.entries(lib.characterPack || {})) {
+      if (!pack.startsWith('mode_')) Object.keys(characters).forEach(member => available.add(member));
+    }
+    this.captureCharacterVersions();
+    const groups = Object.entries(this.characterVersionGroups);
     let size;
     do {
       size = family.size;
@@ -786,7 +860,7 @@ export class ChooseChar {
           });
         }
       }
-      for (const member of Object.keys(lib.character)) {
+      for (const member of available) {
         if (!isGod(member) && names.has(get.rawName(member, true))) family.add(member);
       }
     } while (family.size !== size);
@@ -800,8 +874,9 @@ export class ChooseChar {
       if (char.ID !== id) occupied.add(char.ID);
     }
     return [...family].filter(member => member === id || (
-      lib.character[member] && !occupied.has(member) &&
-      !lib.filter.characterDisabled(member) && !lib.filter.characterDisabled2(member)
+      this.getVersionCharacter(member) && !occupied.has(member) &&
+      (this.isVersionBanned(member) ? this.canOpenCharacterVersion(member) :
+        !lib.filter.characterDisabled(member) && !lib.filter.characterDisabled2(member))
     ));
   }
   closeVersionPicker() {
@@ -865,9 +940,32 @@ export class ChooseChar {
       card.showHp();
       card.addLongPress();
       card.setParentNode(cards);
+      if (this.isVersionBanned(id)) {
+        cards.classList.add('dz-version-has-locked');
+        card.ele.classList.add('dz-version-locked');
+        const mark = ui.create.div('.dz-version-not-open', card.ele);
+        const enable = document.createElement('button');
+        enable.className = 'dz-version-enable';
+        enable.type = 'button';
+        enable.textContent = '开启';
+        enable.setAttribute('aria-label', `开启${get.translation(id)}`);
+        card.ele.appendChild(enable);
+        enable.addEventListener('click', event => {
+          event.stopPropagation();
+          if (this._submitting || enable.disabled) return;
+          enable.disabled = true;
+          if (!this.enableCharacterVersion(id)) {
+            enable.disabled = false;
+            return;
+          }
+          card.ele.classList.remove('dz-version-locked');
+          mark.remove();
+          enable.remove();
+        });
+      }
       card.setClick(event => {
         event.stopPropagation();
-        if (this._submitting) return;
+        if (this._submitting || this.isVersionBanned(id)) return;
         if (id === char.ID && this.requireNum > 1 && this.selectedList.includes(char)) {
           this.closeVersionPicker();
           this.selectChar(char, event, true);

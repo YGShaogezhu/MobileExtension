@@ -569,6 +569,8 @@ export class ChooseChar_mod {
             game.me.node.identity.classList.remove("guessing");
           }
           //选将框分配
+          //保留禁将过滤前的版本关系，供同名弹窗显示未开启的版本。
+          dzxy.chooseChar.captureCharacterVersions();
           for (i in lib.characterReplace) {
             var ix = lib.characterReplace[i];
             for (var j = 0; j < ix.length; j++) {
