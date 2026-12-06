@@ -879,11 +879,51 @@ export class ChooseChar {
         !lib.filter.characterDisabled(member) && !lib.filter.characterDisabled2(member))
     ));
   }
-  closeVersionPicker() {
+  closeVersionPicker(animated = false) {
+    const overlay = this.versionPicker;
+    if (animated && this.versionClosing) return this.versionClosing;
+    if (animated && overlay && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const elements = [...overlay.querySelector('.dz-version-cards').children];
+      const sourceRect = overlay._dzSource?.isConnected ? overlay._dzSource.getBoundingClientRect() : overlay._dzSourceRect;
+      if (elements.length && elements[0].animate && sourceRect?.width) {
+        //展开途中也可收回：从当前绘制状态接续，不先跳到展开终点。
+        const starts = elements.map(element => getComputedStyle(element).transform);
+        const background = getComputedStyle(overlay).backgroundColor;
+        this.versionAnimations?.forEach(animation => animation.cancel());
+        overlay.classList.remove('dz-version-opening');
+        overlay.classList.add('dz-version-closing');
+        const targets = elements.map(element => element.getBoundingClientRect());
+        const animations = elements.map((element, index) => {
+          const target = targets[index];
+          const zoom = target.width / element.offsetWidth || 1;
+          const x = (sourceRect.left + sourceRect.width / 2 - target.left - target.width / 2) / zoom;
+          const y = (sourceRect.top + sourceRect.height / 2 - target.top - target.height / 2) / zoom;
+          const transform = `translate(${x}px, ${y}px) scale(${sourceRect.width / target.width})`;
+          return element.animate([
+            { transform: starts[index], opacity: 1 },
+            { transform, opacity: 1, offset: .85 },
+            { transform, opacity: 0 },
+          ], { duration: 500, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' });
+        });
+        animations.push(overlay.animate([
+          { backgroundColor: background },
+          { backgroundColor: 'rgba(0, 0, 0, 0)' },
+        ], { duration: 500, fill: 'forwards' }));
+        this.versionAnimations = animations;
+        this.versionClosing = Promise.all(animations.map(animation => animation.finished)).then(() => {
+          if (this.versionPicker !== overlay) return false;
+          this.closeVersionPicker();
+          return true;
+        }).catch(() => false);
+        return this.versionClosing;
+      }
+    }
     this.versionAnimations?.forEach(animation => animation.cancel());
     delete this.versionAnimations;
+    delete this.versionClosing;
     this.versionPicker?.remove();
     delete this.versionPicker;
+    return Promise.resolve(true);
   }
   /**从点击的卡牌位置叠起，再向中央展开；坐标换算兼容选将页的 zoom。 */
   animateVersionPicker(overlay, cards, sourceRect) {
@@ -916,7 +956,7 @@ export class ChooseChar {
     });
     this.versionAnimations = animations;
     Promise.all(animations.map(animation => animation.finished)).then(() => {
-      if (this.versionPicker !== overlay) return;
+      if (this.versionPicker !== overlay || this.versionClosing) return;
       overlay.classList.remove('dz-version-opening');
       delete this.versionAnimations;
     }).catch(() => { /*关闭弹窗会主动取消动画。*/ });
@@ -928,9 +968,11 @@ export class ChooseChar {
     const sourceRect = char.ele.getBoundingClientRect();
     const overlay = ui.create.div('.dz-version-picker', this.isfree ? this.subBg : this.bigBg);
     this.versionPicker = overlay;
+    overlay._dzSource = char.ele;
+    overlay._dzSourceRect = sourceRect;
     overlay.addEventListener('click', event => {
       event.stopPropagation();
-      this.closeVersionPicker();
+      this.closeVersionPicker(true);
     });
     const panel = ui.create.div('.dz-version-panel', overlay);
     panel.addEventListener('click', event => event.stopPropagation());
@@ -952,7 +994,7 @@ export class ChooseChar {
         card.ele.appendChild(enable);
         enable.addEventListener('click', event => {
           event.stopPropagation();
-          if (this._submitting || enable.disabled) return;
+          if (this._submitting || this.versionClosing || enable.disabled) return;
           enable.disabled = true;
           if (!this.enableCharacterVersion(id)) {
             enable.disabled = false;
@@ -963,11 +1005,12 @@ export class ChooseChar {
           enable.remove();
         });
       }
-      card.setClick(event => {
+      card.setClick(async event => {
         event.stopPropagation();
-        if (this._submitting || this.isVersionBanned(id)) return;
+        if (this._submitting || this.versionClosing || this.isVersionBanned(id)) return;
+        const closed = await this.closeVersionPicker(true);
+        if (!closed || this._submitting || !char.ele.isConnected) return;
         if (id === char.ID && this.requireNum > 1 && this.selectedList.includes(char)) {
-          this.closeVersionPicker();
           this.selectChar(char, event, true);
           return;
         }
@@ -984,7 +1027,6 @@ export class ChooseChar {
         replacement.setClick(evt => this.selectChar(replacement, evt));
         char.ele.replaceWith(replacement.ele);
         this.selectedList = this.selectedList.filter(selected => selected !== char);
-        this.closeVersionPicker();
         this.selectChar(replacement, event, true);
         if (this.requireNum === 1) this.createOK_click();
       });
