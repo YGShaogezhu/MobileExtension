@@ -1568,8 +1568,6 @@ export class ChooseChar_mod {
           setTimeout(() => {
             event.bigBg.remove();
             dzxy.ChooseChar_doudizhu_huanle.openPage(cbtn.dialog, 1);
-            let free = document.body.querySelector('.dz_game_chr_bg_sg');
-            if (free) free.parentNode.remove();
           }, 500);
 
           "step 4";

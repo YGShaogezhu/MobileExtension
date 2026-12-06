@@ -93,6 +93,14 @@
   visibility: hidden;
 }
 
+.dz-free-select-entry[role='button'] {
+  cursor: pointer;
+}
+.dz-free-select-entry[role='button']:hover,
+.dz-free-select-entry[role='button']:focus-visible {
+  color: #ead7ac;
+}
+
 /* 隐藏dialog */
 .dialog-hide {
   visibility: hidden !important;

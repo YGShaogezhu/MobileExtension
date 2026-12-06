@@ -402,6 +402,7 @@ export class ChooseChar {
   /**清除整个页面 */
   clearPage() {
     this.closeVersionPicker();
+    this.isfree = false;
     this._submitting = false;
     this.bigBg.remove();
     delete this.bigBg;
@@ -470,9 +471,6 @@ export class ChooseChar {
     selChrFrame2.ele.style.top = '50%';
     selChrFrame2.setParentNode(this.bigBg);
 
-    let free = this.FreeSelect();
-    free.setParentNode(selChrFrame2.cont);
-
     this.dialog.buttons.forEach(i => {
       const isZhu = dzxy.character[i.link][4]?.includes('zhu');
       const ch = new Character2(i.link);
@@ -523,9 +521,6 @@ export class ChooseChar {
     selChrFrame.ele.style.top = '44%';
     selChrFrame.setParentNode(this.bigBg);
 
-    let free = this.FreeSelect();
-    free.setParentNode(selChrFrame.cont);
-
     this.dialog.buttons.forEach(i => {
       let ch = new Character2(i.link);
       ch.showHp();
@@ -563,9 +558,10 @@ export class ChooseChar {
       <div class='dz_sel_identitys'>
         <div class='dz_sel_identity'>主公</div>
       </div>
-    <span>，请选择你的武将</span>
+    <span>，请选择你的<span class="dz-free-select-entry">武将</span></span>
     `;
     this.identityTip.innerHTML = innerTip;
+    this.bindFreeSelectEntry();
     let identitys = this.bigBg.querySelector('.dz_sel_identitys');
     identitys.addEventListener('click', (e) => {
       identitys.classList.add('active');
@@ -1049,11 +1045,30 @@ export class ChooseChar {
     });
     this.selectedList = this.backCharList;
   }
-  /**自由选将 */
-  FreeSelect() {
-    let free = new DBtn(ui.create.div('.wujiang-char-base-back'));
-    free.frame = ui.create.div('.dz_game_chr_bg_sg', free.ele);
-    free.setClick(() => {
+  canFreeSelect() {
+    return true;
+  }
+  /**把原自由选将入口绑定到底部提示语的“武将”。 */
+  bindFreeSelectEntry() {
+    const entry = this.identityTip.querySelector('.dz-free-select-entry');
+    if (!entry || !this.canFreeSelect()) return;
+    entry.setAttribute('role', 'button');
+    entry.setAttribute('tabindex', '0');
+    entry.setAttribute('title', '自由选将');
+    entry.addEventListener('click', event => {
+      event.stopPropagation();
+      this.openFreeSelect();
+    });
+    entry.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.openFreeSelect();
+    });
+  }
+  /**原自由选将界面 */
+  openFreeSelect() {
+    if (!this.canFreeSelect() || this._submitting || this.isfree || this.versionClosing) return;
       this.isfree = true;
       this.handleSelected1();
       this.checkOK();
@@ -1238,8 +1253,6 @@ export class ChooseChar {
           }
         });
       });
-    });
-    return free;
   }
   /**
    * 增加到最近
@@ -1328,6 +1341,9 @@ export class ChooseChar_doudizhu extends ChooseChar {
   }
 }
 export class ChooseChar_doudizhu_huanle extends ChooseChar_doudizhu {
+  canFreeSelect() {
+    return false;
+  }
   openPage(...args) {
     super.openPage(...args);
     this.createRemainHJK();
@@ -1391,10 +1407,6 @@ export class ChooseChar_versus extends ChooseChar {
     // 创建第一行可选武将
     let selChrFrame = this.createSelChrFrame('可选武将', '40%');
     this.selChrFrame = selChrFrame;
-
-    let free = this.FreeSelect();
-    free.ele.classList.add('jj-char-base-back');
-    free.setParentNode(this.selChrFrame.cont);
 
     this.addCharactersToFrame(selChrFrame, 1);
 
@@ -1614,9 +1626,10 @@ export class ChooseChar_versus extends ChooseChar {
       <div class='dz_sel_identitys'>
         <div class='dz_sel_identity'>第一个</div>
       </div>
-    <span>行动，请选择你的武将</span>
+    <span>行动，请选择你的<span class="dz-free-select-entry">武将</span></span>
     `;
     this.identityTip.innerHTML = innerTip;
+    this.bindFreeSelectEntry();
     let identitys = this.bigBg.querySelector('.dz_sel_identitys');
     identitys.addEventListener('click', (e) => {
       identitys.classList.add('active');
