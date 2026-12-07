@@ -264,6 +264,19 @@
   text-align: center;
 }
 
+/* 将池文字叠在选将、禁将共用边框的顶部空牌匾中。 */
+.dz-mainFrame::before {
+  content: '';
+  position: absolute;
+  top: -68px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 106px;
+  height: 44px;
+  background: url('../image/banChar/pool_title.png') no-repeat center/contain;
+  pointer-events: none;
+}
+
 /*水平滚动条*/
 .sp-kdiv {
   position: relative;

@@ -687,6 +687,8 @@ export class ChooseChar {
       this.skillTipBody.style.pointerEvents = 'none';
       this.skillTipBody.style.zIndex = 16;
     }
+    //版本弹窗的技能提示置于遮罩之上，普通选将仍沿用原层级。
+    this.skillTipBody.style.zIndex = this.versionPicker ? 32 : 16;
     let skills = dzxy.getSkill(char.ID);
     let innerSkill = '';
     skills[0].forEach(i => {
@@ -695,12 +697,34 @@ export class ChooseChar {
     skills[1].forEach(i => {
       innerSkill += `<p><span style="color:#59e806;">※${get.translation(i)}: </span><span>${get.translation(i + '_info')}</span></p>`;
     });
-    let par = this.isfree ? this.subBg : this.bigBg;
-    let tipoffset = this.isfree ? this.tipoffset2 : this.tipoffset1;
+    let tipoffset = this.versionPicker || this.isfree ? this.tipoffset2 : this.tipoffset1;
     this.skillTipEle = dzxy.create.skillTip(innerSkill, event, this.skillTipBody, {
       t: tipoffset[0],
       b: tipoffset[1],
     });
+    if (this.versionPicker) {
+      //按卡牌位置固定在上方，不再根据点击落在屏幕哪一半决定上下。
+      const tip = this.skillTipEle;
+      const frame = tip.frame;
+      //本体对 div 默认设置了 0.5 秒过渡，定位前关闭，避免从旧位置滑入。
+      tip.style.transition = 'none';
+      frame.style.transition = 'none';
+      const bounds = tip.getBoundingClientRect();
+      const card = char.ele.getBoundingClientRect();
+      const scale = bounds.width / tip.clientWidth || 1;
+      const cardTop = (card.top - bounds.top) / scale;
+      frame.style.boxSizing = 'border-box';
+      frame.style.width = 'max-content';
+      frame.style.maxWidth = `${Math.max(50, Math.min(380, tip.clientWidth - 16))}px`;
+      frame.style.maxHeight = `${Math.max(50, Math.min(220, cardTop - 16))}px`;
+      frame.style.right = 'auto';
+      frame.style.bottom = 'auto';
+      frame.style.left = '0px';
+      const width = frame.offsetWidth;
+      const center = (card.left + card.width / 2 - bounds.left) / scale;
+      frame.style.left = `${Math.max(8, Math.min(center - width / 2, tip.clientWidth - width - 8))}px`;
+      frame.style.top = `${Math.max(8, cardTop - frame.offsetHeight - 8)}px`;
+    }
   }
   /**选中武将 */
   selectChar(char, event, versionChosen = false) {
@@ -877,6 +901,10 @@ export class ChooseChar {
   }
   closeVersionPicker(animated = false) {
     const overlay = this.versionPicker;
+    if (overlay) {
+      this.deleteSkillTip();
+      if (this.skillTipBody) this.skillTipBody.style.zIndex = 16;
+    }
     if (animated && this.versionClosing) return this.versionClosing;
     if (animated && overlay && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const elements = [...overlay.querySelector('.dz-version-cards').children];
@@ -973,6 +1001,7 @@ export class ChooseChar {
     const panel = ui.create.div('.dz-version-panel', overlay);
     panel.addEventListener('click', event => event.stopPropagation());
     const cards = ui.create.div('.dz-version-cards', panel);
+    let selectedVersion;
     for (const id of versions) {
       const card = new Character2(id);
       card.showHp();
@@ -1004,6 +1033,16 @@ export class ChooseChar {
       card.setClick(async event => {
         event.stopPropagation();
         if (this._submitting || this.versionClosing || this.isVersionBanned(id)) return;
+        //第一次仅在展开界面内选中，第二次点击同一版本才确认。
+        if (selectedVersion !== card) {
+          selectedVersion?.ele.classList.remove('dz_selected');
+          selectedVersion = card;
+          card.ele.classList.add('dz_selected');
+          dzxy.randomSkillAudio(id, !card.isSkin);
+          this.deleteSkillTip();
+          this.createSkillTip(card, event);
+          return;
+        }
         const closed = await this.closeVersionPicker(true);
         if (!closed || this._submitting || !char.ele.isConnected) return;
         if (id === char.ID && this.requireNum > 1 && this.selectedList.includes(char)) {
@@ -1108,69 +1147,29 @@ export class ChooseChar {
       frame.main.style.height = '335px';
       frame.setParentNode(this.subBg);
 
+      frame.top.classList.add('dz-free-select-header');
       let This = this;
-      async function packClick(packBtn) {
-        //全部武将按钮特殊处理
-        let inputText;
-        let p = new Promise((res) => {
-          if (packBtn.ID == 'all') {
-            dzxy.create.input(This.subBg, function () {
-              if (!this.input.value.length) {
-                this.remove();
-                res();
-              }
-              inputText = this.input.value.split(' ');
-              this.remove();
-              res();
-            }, '请输入武将名进行搜索，多个之间用空格隔开', '');
-          } else {
-            res();
-          };
-        });
-        await p;
-        frame.topCont.classList.remove('dz-break');
+      function packClick(packBtn, keywords = []) {
         frame.clearCont();
+        frame.mainCont.scrollTop = 0;
+        frame.main.scrollTop = 0;
         packBtn.active();
         for (let i of packBtn.charList) {
-          //全部武将按钮特殊处理
-          if (inputText) {
-            let find = inputText.some(j => String(get.translation(i)).indexOf(j) != -1 || String(i).indexOf(j) != -1);
-            if (!find) continue;
-          }
-          //处理最近的武将
+          if (keywords.length && !keywords.some(keyword =>
+            String(get.translation(i)).includes(keyword) || String(i).includes(keyword))) continue;
+          //最近列表可能包含已卸载的武将。
           if (!lib.character[i]) continue;
-          let captx = getCapt(i);
           let char = new Character(i);
-          char.capt = captx;
           char.notban();
           This.selectedList.forEach(c => {
             if (c.ID == char.ID) char.ele.classList.add('dz_selected');
           });
-          if (namecaptFilter && namecaptFilter != captx) char.notDisplay();
           char.setParentNode(frame.mainCont);
           char.setClick((event) => {
             This.selectChar(char, event);
           });
         }
       }
-      //字母筛选>
-      let namecaptDiv = ui.create.div('.search-filter-area.chooseChar', this.subBg);
-      let namecaptFilter = null;
-      var namecapt = [];
-      var getCapt = function (str) {
-        var capt;
-        if (str.indexOf("_") == -1) {
-          capt = str[0];
-        } else {
-          capt = str[str.lastIndexOf("_") + 1];
-        }
-        capt = capt.toLowerCase();
-        if (!/[a-z]/i.test(capt)) {
-          capt = "自定义";
-        }
-        return capt;
-      };
-      //<
       //遍历开启的武将包
       let allCharList = [];
       for (let pack of lib.config.characters) {
@@ -1182,9 +1181,6 @@ export class ChooseChar {
           // if (dzxy.character[i] && dzxy.character[i][4] && dzxy.character[i][4].includes('unseen')) return false;
           // return !lib.config.banned.includes(i);
           if (!lib.character[i] || lib.filter.characterDisabled2(i) || lib.config.banned.includes(i)) return false;
-          if (namecapt.indexOf(getCapt(i)) == -1) {
-            namecapt.push(getCapt(i));
-          }
           return true;
         });
         allCharList.addArray(packBtn.charList);
@@ -1194,17 +1190,26 @@ export class ChooseChar {
         });
         packBtn.setText();
       }
-      //全部
-      (function () {
-        let packBtn = new MainFrameTopBtn('all', '全部');
-        frame.topAddBtn(packBtn, 0);
-        packBtn.charList = allCharList;
-        packBtn.charList2 = allCharList;
-        packBtn.setText();
-        packBtn.setClick(() => {
-          packClick(packBtn);
-        });
-      })();
+      //全部汇总当前开启分包中可选的武将，搜索也使用这份列表。
+      const allPackBtn = new MainFrameTopBtn('all', '全部');
+      frame.topAddBtn(allPackBtn, 0);
+      allPackBtn.charList = allCharList;
+      allPackBtn.charList2 = allCharList;
+      allPackBtn.setText();
+      allPackBtn.setClick(() => packClick(allPackBtn));
+      const searchBtn = document.createElement('button');
+      searchBtn.type = 'button';
+      searchBtn.className = 'dz-free-select-search';
+      searchBtn.setAttribute('aria-label', '搜索武将');
+      searchBtn.title = '搜索武将';
+      frame.top.appendChild(searchBtn);
+      searchBtn.addEventListener('click', () => {
+        dzxy.create.input(This.subBg, function () {
+          const keywords = this.input.value.trim().split(/\s+/).filter(Boolean);
+          this.remove();
+          packClick(allPackBtn, keywords);
+        }, '请输入武将名进行搜索，多个之间用空格隔开', '');
+      });
       //最近
       (function () {
         let packBtn = new MainFrameTopBtn('recent', '最近');
@@ -1216,43 +1221,6 @@ export class ChooseChar {
         });
         packClick(packBtn);
       })();
-      //展开
-      (function () {
-        let open = ui.create.div('.fy-btn', '展开', frame.ele, {
-          'position': 'absolute',
-          'top': '-66px',
-          'left': '-15px',
-        });
-        open.addEventListener('click', () => {
-          frame.topCont.classList.toggle('dz-break');
-        });
-      })();
-      //字母筛选>
-      namecapt.sort(function (a, b) {
-        return a > b ? 1 : -1;
-      });
-      namecapt.forEach(i => {
-        let btn = new DBtn(ui.create.div('.char-name-btn', i, namecaptDiv));
-        btn.setClick(() => {
-          if (btn.ele.classList.contains("active")) {
-            btn.ele.classList.remove("active");
-            namecaptFilter = null;
-            let allChar = this.subBg.querySelectorAll('.jj-char-base-back');
-            for (let ch of allChar) {
-              ch.source.display();
-            }
-          }
-          else {
-            btn.active(namecaptDiv);
-            namecaptFilter = i;
-            let allChar = this.subBg.querySelectorAll('.jj-char-base-back');
-            for (let ch of allChar) {
-              if (ch.source.capt != i) ch.source.notDisplay();
-              else ch.source.display();
-            }
-          }
-        });
-      });
   }
   /**
    * 增加到最近
@@ -1298,6 +1266,86 @@ export class ChooseChar {
   }
 }
 export class ChooseChar_doudizhu extends ChooseChar {
+  //斗地主只在底部提示行动顺序，不再创建右上角身份和座次图。
+  createMap() { }
+  createIdentityTip() {
+    this.identityTip = ui.create.div('.dz_sel_identity_tip.dz-doudizhu-tip.dz-wcenter.dz-text-shadow-ss2', this.bigBg);
+    this.identityTip.innerHTML = `
+      <span>你是</span>
+      <span class="dz_sel_identity dz-doudizhu-order"></span>
+      <span>行动，请选择你的<span class="dz-free-select-entry">武将</span></span>
+    `;
+    this.updateActionOrderTip();
+    this.bindFreeSelectEntry();
+    this.bindActionOrderSelection();
+  }
+  bindActionOrderSelection() {
+    if (_status.mode !== 'normal' || _status.connectMode) return;
+    const settings = this.dialog.querySelectorAll('.add-setting');
+    if (!settings[1]?.querySelector('.tdnode') || !settings[3]?.querySelector('.tdnode')) return;
+    const order = this.identityTip.querySelector('.dz-doudizhu-order');
+    order.setAttribute('role', 'button');
+    order.setAttribute('tabindex', '0');
+    order.setAttribute('aria-expanded', 'false');
+    const menu = document.createElement('span');
+    menu.className = 'dz-doudizhu-order-menu';
+    order.after(menu);
+    menu.hidden = true;
+    const toggle = () => {
+      if (this._submitting) return;
+      menu.hidden = !menu.hidden;
+      order.setAttribute('aria-expanded', String(!menu.hidden));
+    };
+    order.addEventListener('click', event => { event.stopPropagation(); toggle(); });
+    order.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      toggle();
+    });
+    for (let position = 1; position <= 3; position++) {
+      const option = document.createElement('button');
+      option.className = 'dz_sel_identity';
+      option.textContent = `第${get.cnNumber(position, true)}个`;
+      option.addEventListener('click', event => {
+        event.stopPropagation();
+        menu.hidden = true;
+        order.setAttribute('aria-expanded', 'false');
+        this.chooseActionOrder(position);
+      });
+      menu.appendChild(option);
+    }
+    this.bigBg.addEventListener('click', () => {
+      menu.hidden = true;
+      order.setAttribute('aria-expanded', 'false');
+    });
+  }
+  chooseActionOrder(position) {
+    if (_status.mode !== 'normal' || _status.connectMode || this._submitting || _status.dragged || _status.justdragged) return;
+    if (get.distance(game.zhu, game.me, 'absolute') + 1 === position) return;
+    const settings = this.dialog.querySelectorAll('.add-setting');
+    const landlord = game.me === game.zhu;
+    let node;
+    if ((position === 1) !== landlord) {
+      //第一位是地主，后两位是农民；身份变化交给原流程重新分配候选。
+      node = [...(settings[1]?.querySelectorAll('.tdnode') || [])].find(item => item.link === (position === 1 ? 'zhu' : 'fan'));
+      if (!node) return;
+      this.pendingActionOrder = position;
+      this.clearPage();
+      this.selectedList = [];
+    } else {
+      node = [...(settings[3]?.querySelectorAll('.tdnode') || [])].find(item => item.link === position - 1);
+      if (!node) return;
+    }
+    node.dispatchEvent(new Event(lib.config.touchscreen ? 'touchend' : 'click'));
+    this.updateActionOrderTip();
+  }
+  updateActionOrderTip() {
+    const order = this.identityTip?.querySelector('.dz-doudizhu-order');
+    if (!order || !game.zhu || !game.me) return;
+    const position = get.distance(game.zhu, game.me, 'absolute') + 1;
+    order.textContent = `第${get.cnNumber(position, true)}个`;
+    order.dataset.role = game.me === game.zhu ? 'landlord' : 'farmer';
+  }
   openPage(dialog, requireNum) {
     dialog.classList.add('dialog-hide');
     this.dialog = dialog;
@@ -1322,6 +1370,9 @@ export class ChooseChar_doudizhu extends ChooseChar {
     this.okBtn = this.createOK(this.bigBg);
     this.createNoZhuPage();
     this.zhuArea.ele.hide();
+    const pending = this.pendingActionOrder;
+    delete this.pendingActionOrder;
+    if (pending) this.chooseActionOrder(pending);
     //候选整体居中：3 个候选（或地主 5 个）都不再贴左
     let selListx = this.bigBg.querySelector('.dz_game_sel_chr_listx');
     if (selListx) {
@@ -1338,6 +1389,7 @@ export class ChooseChar_doudizhu extends ChooseChar {
     }
     let strNum = String(num);
     if (map[strNum]) ui.arena.dataset.layoutDoudizhu = map[strNum];
+    this.updateActionOrderTip();
   }
 }
 export class ChooseChar_doudizhu_huanle extends ChooseChar_doudizhu {

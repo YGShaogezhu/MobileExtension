@@ -1,3 +1,25 @@
+/* 自由选将：分包横向滚动，右侧固定搜索入口。 */
+.dz-free-select-header > .kdiv {
+  flex: 1;
+  min-width: 0;
+}
+.dz-free-select-search {
+  position: relative;
+  flex: 0 0 140px;
+  width: 140px;
+  height: 50px;
+  margin: 0 0 0 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: url('../image/btn/warr_search_btn.png') no-repeat center/contain;
+  cursor: pointer;
+}
+.dz-free-select-search:focus-visible {
+  outline: 2px solid #e6d69d;
+  outline-offset: -2px;
+}
+
 /* 军争同名武将版本选择 */
 .dz-version-picker {
   position: absolute;
@@ -707,6 +729,45 @@
 .dz_sel_identity[data-identity='nei'] {
   color: #b4cbc5;
   --text-color: #8a4cd0;
+}
+
+.dz-doudizhu-tip .dz-doudizhu-order {
+  display: inline-block;
+  vertical-align: baseline;
+}
+.dz-doudizhu-order[role='button'] {
+  cursor: pointer;
+}
+.dz-doudizhu-order-menu {
+  position: static;
+  display: inline-block;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.dz-doudizhu-order-menu[hidden] {
+  display: none;
+}
+.dz-doudizhu-order-menu button {
+  position: relative;
+  margin: 0 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #e4e9e2;
+  font-family: shousha;
+  cursor: pointer;
+}
+.dz-doudizhu-order-menu button:hover {
+  filter: brightness(1.2);
+}
+.dz-doudizhu-tip .dz-doudizhu-order[data-role='farmer'] {
+  color: #7ecc78;
+  --text-color: #25a149;
+}
+.dz-doudizhu-tip .dz-doudizhu-order[data-role='landlord'] {
+  color: #efa35c;
+  --text-color: #9b4b21;
 }
 
 .dz_timebar_area {
