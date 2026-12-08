@@ -455,6 +455,106 @@
 }
 
 /* 2v2上面的两个武将位置 */
+.dz-versus-select .wujiang-recommend-portrait {
+  position: absolute;
+  /* 179×82 的按钮贴图按 46px 高度缩放，头像对齐左侧内框。 */
+  left: calc(50% - 41px);
+  top: calc(50% - 12px);
+  width: 23px;
+  height: 23px;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  border-radius: 2px;
+  pointer-events: none;
+  transition: none;
+}
+
+.dz-versus-select .wujiang-char-determined {
+  position: absolute;
+  left: 22%;
+  bottom: 3.5%;
+  width: 70%;
+  aspect-ratio: 116 / 40;
+  background: url('../image/chooseCharacter/game_character_determ.png') center / contain no-repeat;
+  z-index: 3;
+  pointer-events: none;
+  transition: none;
+}
+
+.dz-versus-select .tt-show-char-area {
+  top: 10% !important;
+  width: 460px;
+  flex-direction: row;
+  transform: translateX(-50%) scale(var(--versus-preview-scale, 1.2)) !important;
+  transform-origin: center top;
+}
+
+.dz-versus-select .dz_game_sel_chr_listx {
+  width: 96%;
+  top: 53% !important;
+  height: 150px !important;
+  border-radius: 16px;
+}
+
+.dz-versus-select .dz_game_sel_chr_list {
+  border-radius: inherit;
+}
+
+.dz-versus-select .sle_content {
+  position: relative;
+  width: max-content;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+.dz-versus-select .jj-char-base-back {
+  width: var(--versus-card-size, 106px);
+  height: var(--versus-card-size, 106px);
+  margin: 0 5px 12px;
+}
+
+.dz-versus-select .jj-self-selected {
+  /* 按官方卡面比例：色框包住头像，外侧保留铜框，文字落在卡框下方。 */
+  left: 5.5%;
+  top: 5.5%;
+  width: 88%;
+  height: auto;
+  aspect-ratio: 118 / 138;
+  /* 首次设置 data-type 会换贴图，禁用本体 div 的全属性过渡，避免旧框残影。 */
+  transition: none !important;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+}
+
+.dz-versus-select .dz_sel_identity_tip { bottom: 5% !important; }
+
+/* 座次图：龙队黄牌、虎队绿牌，牌面为龙虎字 + 号位 */
+.dz-versus-select .dz_little_map_bg .dz_little_map_figs {
+  box-sizing: border-box;
+  width: 28px;
+  height: 43px;
+  flex: none;
+}
+.dz-versus-select .map_fig[data-team='dragon'] { background-image: url('../image/chooseCharacter/little_map_fig2.png'); }
+.dz-versus-select .map_fig[data-team='tiger'] { background-image: url('../image/chooseCharacter/little_map_fig3.png'); }
+.dz-versus-select .dz_little_map_figs .dz_text { margin-top: 5px; font-size: 14px; line-height: 16px; }
+.dz-versus-select .dz_little_map_ID_cont { width: 80%; }
+.dz-versus-select .dz_little_map_ID_cont > .dz_sel_identity { font-size: 24px; }
+.dz-versus-select .dz_sel_identity[data-team='dragon'] { color: #f0d45c; --text-color: #5c4a08; }
+.dz-versus-select .dz_sel_identity[data-team='tiger'] { color: #7ecc78; --text-color: #25a149; }
+
+/* 替补模式为两行留出空间，避免大卡和推荐按钮挡住候选武将。 */
+.dz-versus-select.has-reserve .tt-show-char-area { top: 5% !important; }
+.dz-versus-select.has-reserve .dz_game_sel_chr_listx { top: 43% !important; height: 120px !important; }
+.dz-versus-select.has-reserve .dz_game_sel_chr_listx + .dz_game_sel_chr_listx { top: 69% !important; }
+.dz-versus-select.has-reserve .jj-char-base-back { width: 88px; height: 88px; }
+.dz-versus-select.has-reserve .dz_sel_identity_tip { bottom: 2% !important; }
+
 .tt-show-char-area {
   position: absolute;
   width: 435px;
@@ -906,7 +1006,7 @@
 .game_dragon_frame {
   display: block;
   position: absolute;
-  background-image: url('../image/chooseCharacter/game_dragon_frame.png') !important;
+  background-image: url('../image/chooseCharacter/game_tiger_frame.png') !important;
   background-size: 100% 100%;
   top: -10px;
   left: -1.5px;
@@ -920,7 +1020,7 @@
 .game_tiger_frame {
   display: block;
   position: absolute;
-  background-image: url('../image/chooseCharacter/game_tiger_frame.png') !important;
+  background-image: url('../image/chooseCharacter/game_dragon_frame.png') !important;
   background-size: 100% 100%;
   top: -10px;
   left: -1.5px;
@@ -931,23 +1031,31 @@
 }
 
 /*右手队友手牌*/
+.dz-teammate-handcards > .handdisplays {
+  display: none !important;
+}
+
 .card_tips_bg {
+  position: absolute;
+  left: calc(100% + 8px);
+  cursor: pointer;
   background-color: none;
   background-repeat: no-repeat;
   background-image: url('../image/chooseCharacter/card_tips_bg.png') !important;
   background-size: 100% 100%;
-  opacity: 0.6;
+  opacity: 0.4;
   width: 70px;
   height: 110px;
   /* left: 112px; */
   bottom: -30px;
+  transform: translateY(50%);
   padding: 17px 2px 2px 2px;
   text-align: center;
-  color: #FFFFCC;
+  color: #FFFFFF;
   text-shadow: -1.3px 0px 2.2px #000, 0px -1.3px 2.2px #000, 1.3px 0px 2.2px #000, 0px 1.3px 2.2px #000;
   font-family: shousha;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 400;
   z-index: 8 !important;
 }
 

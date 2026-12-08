@@ -106,7 +106,10 @@ export class Character2 extends DBtn {
     let hpMax = parseInt(hp[1]) > 0 ? parseInt(hp[1]) : hpCur;
     let hujia = Math.max(0, parseInt(hp[2]) || 0);
     this.hpArea = ui.create.div('.wujiang-char-hpArea', this.ele2);
-    if (hpMax > 0 && hpMax <= 4 && hujia <= 0) {
+    if (this.ID == null) {
+      //未选择武将的空占位卡不显示勾玉与血量
+    }
+    else if (hpMax > 0 && hpMax <= 4 && hujia <= 0) {
       //1-4血量用勾玉显示，不满上限的空血用灰勾玉显示
       this.hpImg = [];
       for (let i = 0; i < hpMax; i++) {
@@ -1448,10 +1451,17 @@ export class ChooseChar_versus extends ChooseChar {
       e.stopPropagation();
     });
     this.bigBg.style.zIndex = '8';
+    this.bigBg.classList.add('dz-versus-select');
+    this.bigBg.classList.toggle('has-reserve', !!_status.replacetwo);
+    this.initCharNum = get.config('two_assign') ? 2 : 1;
+    this.recommend = false;
     ScreenAdapter.add({
       node: this.bigBg,
       callback: (node, scale) => {
         node.style.zoom = scale;
+        requestAnimationFrame(() => {
+          if (this.bigBg === node && node.isConnected) this.updateLayout();
+        });
       }
     });
     this.okBtn = this.createOK(this.bigBg);
@@ -1475,8 +1485,19 @@ export class ChooseChar_versus extends ChooseChar {
     this.createIdentityTip();
     this.createMap();
     this.createShowChar();
-    selChrFrame.autoCenter();
-    selChrFrame2.autoCenter();
+    this.updateLayout();
+  }
+
+  updateLayout() {
+    if (!this.bigBg || !this.selChrFrame) return;
+    const width = this.bigBg.clientWidth;
+    const height = this.bigBg.clientHeight;
+    const count = this.selChrFrame.charList.length || 1;
+    this.bigBg.style.setProperty('--versus-card-size', `${Math.max(88, Math.min(106, (width * .96 - 24) / count - 10))}px`);
+    this.bigBg.style.setProperty('--versus-preview-scale', _status.replacetwo ? '.95' : String(Math.max(1.05, Math.min(1.35, height / 500))));
+    for (const frame of [this.selChrFrame, this.selChrFrame2]) {
+      if (frame) frame.IScroll.refresh();
+    }
   }
 
   createSelChrFrame(title, topPosition) {
@@ -1530,9 +1551,17 @@ export class ChooseChar_versus extends ChooseChar {
           UIsel[1] = UIsel[2];
           UIsel[2] = t;
         }
+        // 自动确认可能被触摸/拖拽状态拦住；保存当前选将事件，避免误提交后续事件。
+        const choiceEvent = _status.event;
+        if (choiceEvent?.name !== 'chooseButton') return;
+        ui.selected.buttons.length = 0;
         ui.selected.buttons.addArray(UIsel);
         game.check();
-        if (!lib.config.auto_confirm || this.requireNum > 1) ui.click.control.call(ui.confirm.firstChild);
+        if (_status.event === choiceEvent && !choiceEvent.result?.bool) {
+          ui.click.ok();
+        }
+        // 只有引擎收到选将结果后才移除美化界面。
+        if (!choiceEvent.result?.bool) return;
         this.addRecentChar(this.selectedList);
         this.clearPage();
       }
@@ -1556,8 +1585,33 @@ export class ChooseChar_versus extends ChooseChar {
         this.showChar2.recommend.classList.toggle('active');
       });
       this.showChar2.setParentNode(this.showArea);
+      // 队友已有默认选将；挂在外层，推荐换将或交换武将时无需重建标记。
+      const determined = ui.create.div('.wujiang-char-determined', this.showChar2.ele);
+      determined.setAttribute('role', 'img');
+      determined.setAttribute('aria-label', '已确认');
     }
     this.repCharNum = this.requireNum - this.initCharNum;
+  }
+  /** 推荐确定后，在按钮左侧的小框中显示该武将的小头。 */
+  updateRecommendPortrait() {
+    const char = this.selectedList[1];
+    const button = this.showChar2?.recommend;
+    if (!char?.ID || !button) return;
+    // 每次创建独立节点，避免旧小头的异步加载覆盖新推荐。
+    button.querySelector('.wujiang-recommend-portrait')?.remove();
+    const portrait = ui.create.div('.wujiang-recommend-portrait', button);
+    portrait.setAttribute('role', 'img');
+    portrait.setAttribute('aria-label', get.translation(char.ID));
+    if (char.charPic?.style.backgroundImage) {
+      portrait.style.backgroundImage = char.charPic.style.backgroundImage;
+    } else {
+      portrait.setBackground(char.ID, 'character');
+    }
+    if (game.hasExtension('十周年UI')) {
+      import('../../十周年UI/src/ui/smallHead.js')
+        .then(({ applySmallHead }) => applySmallHead({ name: char.ID, name1: char.ID }, portrait))
+        .catch(() => {});
+    }
   }
   /**初始武将个数 */
   initCharNum = 1;
@@ -1585,7 +1639,10 @@ export class ChooseChar_versus extends ChooseChar {
       if (this.recommend) {
         if (char.sel) {
           if (char != this.selectedList[1]) this.swapChar();
-          else this.showChar2.recommend.classList.remove('active');
+          else {
+            this.showChar2.recommend.classList.remove('active');
+            this.updateRecommendPortrait();
+          }
           this.recommend = false;
           return;
         }
@@ -1602,6 +1659,7 @@ export class ChooseChar_versus extends ChooseChar {
           this.selChrFrame2.charList[this.selectedList[1].index].display();
         }
         this.selectedList[1] = char;
+        this.updateRecommendPortrait();
         char.showSelfSel('other');
         char.sel = true;
       }
@@ -1663,6 +1721,7 @@ export class ChooseChar_versus extends ChooseChar {
     this.showChar1.initEle(this.selectedList[0].ID);
     this.showChar2.ele2.remove();
     this.showChar2.initEle(this.selectedList[1].ID);
+    this.updateRecommendPortrait();
     this.showChar2.recommend.addEventListener('click', () => {
       this.recommend = !this.recommend;
       this.showChar2.recommend.classList.toggle('active');
@@ -1720,14 +1779,16 @@ export class ChooseChar_versus extends ChooseChar {
   createMap() {
     let mapbg = ui.create.div('.dz_little_map_bg', this.bigBg);
     mapbg.textArea = ui.create.div('.dz_little_map_ID_cont.dz-wcenter', mapbg);
-    mapbg.textEle = ui.create.div('.dz_sel_identity', (this.pos == 1 || this.pos == 4) ? '龙队' : '虎队', mapbg.textArea);
-    mapbg.textEle.setAttribute('data-identity', 'zhu');
+    const dragon = game.me.side === _status.firstAct.side;
+    const seat = get.distance(_status.firstAct, game.me, 'absolute') + 1;
+    mapbg.textEle = ui.create.div('.dz_sel_identity', `我（${seat}号位）`, mapbg.textArea);
+    mapbg.textEle.dataset.team = dragon ? 'dragon' : 'tiger';
 
     mapbg.figs = ui.create.div('.dz_little_map_figs', mapbg);
     mapbg.fig = ui.create.div('.map_fig', mapbg.figs);
-    // mapbg.fig.setAttribute('data-identity', 'zhu');
+    mapbg.fig.dataset.team = dragon ? 'dragon' : 'tiger';
     mapbg.fig.text = ui.create.div('.dz_text.dz-text-shadow-ss2', mapbg.fig);
-    mapbg.fig.text.innerHTML = get.distance(_status.firstAct, game.me, 'absolute') + 1;
+    mapbg.fig.text.innerHTML = `${dragon ? '龙' : '虎'}<br>${seat}`;
     this.mapbg = mapbg;
     this.createMap_other();
     return mapbg;
@@ -1736,8 +1797,10 @@ export class ChooseChar_versus extends ChooseChar {
     super.createMap_other();
     let seatTexts = this.mapbg.other.querySelectorAll('.dz_little_map_figs')
     for (let i of seatTexts) {
-      if (i.player.side != game.me.side) i.fig.classList.add('dz-gray');
-      i.text.innerHTML = get.distance(_status.firstAct, i.player, "absolute") + 1;
+      const dragon = i.player.side === _status.firstAct.side;
+      i.fig.classList.remove('dz-gray');
+      i.fig.dataset.team = dragon ? 'dragon' : 'tiger';
+      i.text.innerHTML = `${dragon ? '龙' : '虎'}<br>${get.distance(_status.firstAct, i.player, "absolute") + 1}`;
     }
   }
 }

@@ -1599,93 +1599,61 @@ export class ChooseChar_mod {
         if (!game.hasExtension('十周年UI') || !lib.config[`${dzxy.dz}PWOptimization`] || !lib.config[`${dzxy.dz}chooseChar_versus`]) return;
         let dcf = lib.config['extension_十周年UI_newDecadeStyle'];
         if (dcf != 'off' && dcf != 'othersOn') return;
-        // lib.skill._lookCard_updata = {
-        //   trigger: {
-        //     global: ["gameDrawAfter","dieEnd"],
-        //     player: ["gainEnd", "loseEnd","useCardEnd", "respondEnd"],
-        //   },
-        //   silent: true,
-        //   forced: true,
-        //   charlotte: true,
-        //   content: function () {
-        //     let p = player;
-        //     if(trigger.name == "die") p=trigger.player;
-        //     if (p._cardTipBg) {
-        //       let tip = p._cardTipBg;
-        //       let str = '';
-        //       for (var i = 0; i < p.getCards('h').length; i++) {
-        //         if (i <= 3) {
-        //           str += get.translation(p.getCards('h')[i].name).slice(0, 2) + '<br>'
-        //         }
-        //         if (i == 4) {
-        //           str += '…';
-        //           break;
-        //         }
-        //       }
-        //       tip.innerHTML = str;
-        //       if (trigger.name == "die") {
-        //         p._cardTipBg.delete();
-        //         delete p._cardTipBg;
-        //       }
-        //     }
-        //   },
-        // };
-        // lib.skill._lookCard_create = {
-        //   trigger: {
-        //     global: 'gameDrawBefore',
-        //     player:['changeSkillsEnd','changeCharacterEnd'],
-        //   },
-        //   priority: 99,
-        //   firstDo: true,
-        //   charlotte: true,
-        //   forced: true,
-        //   filter: function (event, player) {
-        //     if(player._cardTipBg) return false;
-        //     return player != game.me && player.side == game.me.side;
-        //   },
-        //   content: function () {
-        //     var cardTipBg = ui.create.div('.card_tips_bg', player);
-        //     player._cardTipBg = cardTipBg;
-        //     cardTipBg.onclick = function () {
-        //       if (player.getCards('h').length <= 0) return;
-        //       let bigBg = dzxy.create.bigBg(ui.window, false, () => bigBg.remove());
-        //       let bg = ui.create.div('.dz-icon-tip.view-card', bigBg);
-        //       bg.addEventListener('click', evt => evt.stopPropagation())
-        //       ui.create.div('.dz-title', '队友手牌', bg);
-        //       let cards = ui.create.div('.view-cards', bg);
-        //       dzxy.scroll_lr(cards, 150);
-        //       //（牌数-1）*间距+1牌宽=总长
-        //       let gap = (440 - 79) / (player.getCards('h').length - 1);
-        //       if (gap > 79) gap = 79;
-        //       if (gap < 30) gap = 30;
-        //       for (let i = 0; i < player.getCards('h').length; i++) {
-        //         let card = ui.create.card(cards, 'noclick', true).init(player.getCards('h')[i]);
-        //         card.style.left = gap * i + 'px';
-        //       };
-        //     }
-        //   }
-        // }
-
-        // let swap = game.swapSeat;
-        // game.swapSeat = (...args) => {
-        //   swap.apply(this, args);
-        //   //补充↓
-        //   if (lib.config.mode == 'versus') {
-        //     let layoutList = {
-        //       '1': 'next',
-        //       '3': 'previous',
-        //       '2': 'opposite',
-        //     }
-        //     let playersAll = game.players.slice().addArray(game.dead.slice());
-        //     playersAll.sortBySeat(game.me);
-        //     for (let i = 1; i < playersAll.length; i++) {
-        //       if (playersAll[i].side == game.me.side) {
-        //         ui.arena.dataset.layoutTwotwo = layoutList[String(i)];
-        //         break;
-        //       }
-        //     }
-        //   }
-        // }
+        // 独立维护队友手牌入口，不依赖十周年 UI 是否创建 showCards。
+        lib.skill._dzxy_teammateCards = {
+          trigger: {
+            global: ['gameDrawAfter', 'gainAfter', 'loseAfter', 'loseAsyncAfter',
+              'equipAfter', 'addJudgeAfter', 'addToExpansionAfter', 'useCardAfter',
+              'respondAfter', 'dieAfter', 'reviveAfter', 'phaseBefore'],
+          },
+          silent: true,
+          charlotte: true,
+          forceDie: true,
+          filter: function (event, player) {
+            return !!player._cardTipBg || (!game.observe && game.me &&
+              player != game.me && player.side === game.me.side);
+          },
+          content: function () {
+            const target = player;
+            const enabled = lib.config[dzxy.dz + 'PWOptimization'];
+            if (!enabled || game.observe || !game.me || target == game.me ||
+                target.side !== game.me.side || target.isDead()) {
+              target._cardTipBg?.remove();
+              delete target._cardTipBg;
+              target.classList.remove('dz-teammate-handcards');
+              return;
+            }
+            // 沿用本体的手牌可见权限，不展示敌方的暗置手牌。
+            const visibleCards = () => target.getCards('h', card =>
+              get.is.shownCard(card) || target.isUnderControl(true) ||
+              game.me?.hasSkillTag('viewHandcard', null, target, true));
+            if (!target._cardTipBg) {
+              const tip = target._cardTipBg = ui.create.div('.card_tips_bg', target);
+              tip.onclick = function (evt) {
+                evt.stopPropagation();
+                const handcards = visibleCards();
+                if (!handcards.length) return;
+                const bigBg = dzxy.create.bigBg(ui.window, false, () => bigBg.remove());
+                const bg = ui.create.div('.dz-icon-tip.view-card', bigBg);
+                bg.addEventListener('click', evt => evt.stopPropagation());
+                ui.create.div('.dz-title', '队友手牌', bg);
+                const cards = ui.create.div('.view-cards', bg);
+                dzxy.scroll_lr(cards, 150);
+                const gap = Math.max(30, Math.min(79, 361 / Math.max(1, handcards.length - 1)));
+                handcards.forEach((card, i) => {
+                  ui.create.card(cards, 'noclick', true).init(card).style.left = gap * i + 'px';
+                });
+              };
+            }
+            target.classList.add('dz-teammate-handcards');
+            const handcards = visibleCards();
+            target._cardTipBg.style.display = '';
+            target._cardTipBg.innerHTML = handcards.length
+              ? handcards.slice(0, 4).map(card => get.translation(card.name).slice(0, 2)).join('<br>') +
+                (handcards.length > 4 ? '<br>...' : '')
+              : '';
+          },
+        };
       })();
 
       //修改<
