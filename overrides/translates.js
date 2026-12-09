@@ -37,6 +37,7 @@ export const TRANSLATE_OVERRIDES = {
 	sp_zhangjiao: "界张角",
 	re_pangde: "界庞德",
 	re_xuhuang: "界徐晃",
+	caiwenji: "蔡文姬",
 	re_caiwenji: "界蔡文姬",
 	sp_caiwenji: "SP蔡文姬",
 	re_lidian: "李典",

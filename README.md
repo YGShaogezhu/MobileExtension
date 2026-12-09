@@ -48,3 +48,11 @@
 3. `translates.js` → 武将名、前缀、技能名与 `_info`
 4. `packs.js` → 把 id 写进兵势对应分组 list
 5. 可选：放立绘 `image/character/pot_zhaoyun.jpg`（或扩展目录下同路径约定）
+
+## 同步到 GitHub
+
+本目录同时是 git 工作副本：远端 `https://github.com/YGShaogezhu/MobileExtension`，分支 `手杀武将`。
+
+- 改完文件双击 `上传到GitHub.bat`：自动暂存、按时间戳提交并推送。
+- 推送需要 Watt Toolkit / Steam++ 处于开启状态（本机 `github.com` 走本地加速）。
+- 手动等价命令：`git add -A` → `git commit -m "说明"` → `git push origin 手杀武将`。
