@@ -22,12 +22,6 @@ const ARRAY_FIELDS = new Set(["skills", "doubleGroup", "clans", "initFilters", "
  * }>}
  */
 export const CHARACTER_CREATES = {
-	pot_zhaoyun: {
-		sex: "male",
-		group: "shu",
-		hp: 4,
-		skills: ["potwuyi", "potcuifeng"],
-	},
 };
 
 /**
