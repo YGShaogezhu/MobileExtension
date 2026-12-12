@@ -1,8 +1,481 @@
+/* 国战：按容器尺寸布局，避免 body 的游戏缩放再次放大 vw/vh 卡框。 */
+.dz-guozhan-native {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.dz-guozhan-select {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  container-type: size;
+  --dz-gz-pair-scale: 1;
+}
+
+/* 手机横屏等矮窗口：主副将预览框等比缩小，避免占满下半屏并顶出提示 */
+@media (max-height: 640px) {
+  .dz-guozhan-select {
+    --dz-gz-pair-scale: 0.72;
+  }
+}
+
+@media (max-height: 480px) {
+  .dz-guozhan-select {
+    --dz-gz-pair-scale: 0.8;
+  }
+}
+
+.dz-guozhan-select .dz-gz-candidates {
+  position: absolute;
+  top: 7%;
+  left: 2%;
+  width: 96%;
+  height: 37%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 10cqw) / 6);
+  align-items: center;
+  justify-items: center;
+  gap: 2cqw;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-sizing: border-box;
+  padding: 12px 8px;
+}
+
+.dz-guozhan-select .wujiang-char-base-back {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(11.5cqw, 24cqh);
+  height: min(15.29cqw, 31.91cqh);
+  margin: 0;
+  cursor: pointer;
+}
+
+.dz-guozhan-select .wujiang-char-base-back2 {
+  width: 100%;
+  height: 100%;
+}
+
+.dz-guozhan-select .wujiang-char-img:not([data-loutou]) {
+  background-size: cover;
+  background-position: center top;
+}
+
+.dz-guozhan-select .wujiang-char-name {
+  font-size: clamp(14px, 2.8cqh, 30px);
+}
+
+/* 候选卡：势力名用 image/guozhan/country_<势力>.png 贴图置于栏顶，名字下移避免重叠 */
+.dz-guozhan-select .dz-gz-candidates .wujiang-char-group.dz-gz-country {
+  top: 3.5%;
+  left: 3.5%;
+  width: 14%;
+  height: 10.5%;
+  z-index: 3;
+  aspect-ratio: 1;
+  background: center/contain no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-candidates .wujiang-char-name {
+  top: 18%;
+}
+
+/* 珠联璧合：半轮贴在画像左右边缘，避开左侧姓名和血量栏。 */
+.dz-guozhan-select .dz-gz-wheel {
+  position: absolute;
+  top: 50%;
+  height: 28%;
+  width: auto;
+  aspect-ratio: 36 / 74;
+  z-index: 3;
+  pointer-events: none;
+  background: center/contain no-repeat;
+  transform: translateY(-50%);
+}
+
+.dz-guozhan-select .dz-gz-wheel-left {
+  left: 18%;
+}
+
+.dz-guozhan-select .dz-gz-wheel-right {
+  right: 4px;
+  transform: translateY(-50%) scaleX(-1);
+}
+
+/* 灰盘打底，绿勾玉叠在上层，露出深色底座边圈；半勾玉处透出半个灰盘 */
+.dz-guozhan-select .dz-gz-jade {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url('../image/guozhan/game_gz_blood_gray.png') center/contain no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-jade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../image/guozhan/game_gz_blood_green.png') center/contain no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-jade.half::after {
+  background-image: url('../image/guozhan/game_gz_blood_green_half.png');
+}
+
+/* 候选血量独立于下方双将栏，也不随选中/不可选卡面灰化。 */
+.dz-guozhan-select .dz-gz-candidates .wujiang-char-hpArea {
+  left: 3.5%;
+  bottom: 3%;
+  width: 13%;
+  height: 60%;
+  z-index: 3;
+}
+
+.dz-guozhan-select .dz-gz-candidates .dz-gz-disabled > .wujiang-char-base-back2 > :not(.wujiang-char-hpArea) {
+  filter: grayscale(1) brightness(.72);
+}
+
+.dz-guozhan-select .dz-gz-candidates .wujiang-char-base-back2 > :not(.wujiang-char-hpArea) {
+  transition: filter 160ms ease;
+}
+
+.dz-guozhan-select .dz-gz-pending .wujiang-char-base-back2::before {
+  content: '';
+  position: absolute;
+  inset: -9.5% -12%;
+  z-index: 4;
+  pointer-events: none;
+  background: url('../image/chooseCharacter/xuanjiang.png') center/100% 100% no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-pending .wujiang-char-base-back2::after {
+  content: '';
+  position: absolute;
+  left: 2%;
+  top: 52%;
+  width: 100%;
+  height: 42%;
+  z-index: 4;
+  pointer-events: none;
+  background: url('../image/chooseCharacter/xuanjiang1.png') center/contain no-repeat;
+  animation: dz-gz-confirm-in 160ms ease-out;
+}
+
+@keyframes dz-gz-confirm-in {
+  from {
+    opacity: 0;
+    transform: scale(.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.dz-guozhan-select .dz-gz-selected::after {
+  content: '';
+  position: absolute;
+  inset: 15% 32%;
+  pointer-events: none;
+  z-index: 5;
+  background: url('../image/guozhan/game_mark_selected.png') center/contain no-repeat;
+}
+
+.dz-guozhan-select .wujiang-char-base-back.dz-gz-flight {
+  position: absolute;
+  margin: 0;
+  z-index: 15;
+  pointer-events: none;
+  transform-origin: top left;
+  filter: none;
+  will-change: transform, opacity;
+}
+
+.dz-guozhan-select .dz-gz-pair {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  transform: translateX(-50%) scale(var(--dz-gz-pair-scale, 1));
+  transform-origin: 50% 0;
+  /* 168×224：左栏 29.8px + 两张武将图各 69px（合计 138px） */
+  width: 168px;
+  height: 224px;
+  isolation: isolate;
+}
+
+/* 空预览使用问号框，选中后使用无字势力框并单独叠加 country 素材。 */
+.dz-guozhan-select .dz-gz-pair::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url('../image/char_small_border/chara_face_frame_unknow.png') center/100% 100% no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-picked='true']::before {
+  border-radius: 6%;
+  background: linear-gradient(90deg, var(--dz-gz-rail, #4b4746) 17%, #292423 17%);
+  box-shadow: inset 0 0 0 1px #ebddae45, 0 2px 6px #0007;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='wei'] {
+  --dz-gz-rail: #344967;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='shu'] {
+  --dz-gz-rail: #793a34;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='wu'] {
+  --dz-gz-rail: #42604c;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='qun'] {
+  --dz-gz-rail: #645a47;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='ye'] {
+  --dz-gz-rail: #5d486a;
+}
+
+/* 晋与野共用紫色框，仅左上角势力字不同 */
+.dz-guozhan-select .dz-gz-pair[data-group='jin'] {
+  --dz-gz-rail: #644a8b;
+}
+
+/* 已识别势力使用无字框，势力文字由主将栏的 country 素材显示。 */
+.dz-guozhan-select .dz-gz-pair[data-group='wei']::before {
+  background: url('../image/char_small_border_back/chara_face_frame_gz_wei.png') center/100% 100% no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='shu']::before {
+  background: url('../image/char_small_border_back/chara_face_frame_gz_shu.png') center/100% 100% no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='wu']::before {
+  background: url('../image/char_small_border_back/chara_face_frame_gz_wu.png') center/100% 100% no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='qun']::before {
+  background: url('../image/char_small_border_back/chara_face_frame_gz_qun.png') center/100% 100% no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='ye']::before {
+  background: url('../image/char_small_border_back/chara_face_frame_gz_ye.png') center/100% 100% no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='jin']::before {
+  background: url('../image/char_small_border_back/chara_face_frame_gz_ye.png') center/100% 100% no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='wei']::before,
+.dz-guozhan-select .dz-gz-pair[data-group='shu']::before,
+.dz-guozhan-select .dz-gz-pair[data-group='wu']::before,
+.dz-guozhan-select .dz-gz-pair[data-group='qun']::before,
+.dz-guozhan-select .dz-gz-pair[data-group='ye']::before,
+.dz-guozhan-select .dz-gz-pair[data-group='jin']::before {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.dz-guozhan-select .dz-gz-slot {
+  position: absolute;
+  inset: 0 auto 1% 0;
+  /* 主将栏 = 栏宽 29.8px + 武将图 69px */
+  width: 98.8px;
+}
+
+/* 主将卡带左侧信息栏，副将从中缝起；两张图各自裁切，不共用整卡偏移。 */
+.dz-guozhan-select .dz-gz-slot+.dz-gz-slot {
+  left: 98.8px;
+  width: 69.2px;
+}
+
+.dz-guozhan-select .wujiang-char-base-back.dz-gz-preview:not(.dz-gz-flight) {
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.dz-guozhan-select .dz-gz-preview .wujiang-char-img {
+  /* 武将图定宽 69px，从素材栏边（29.8px）开始 */
+  left: 29.8px;
+  right: auto;
+  bottom: 2px;
+  width: 67px;
+  height: 96%;
+  border-radius: 0 0 0 5%;
+  background-size: cover;
+  background-position: center top;
+}
+
+.dz-guozhan-select .dz-gz-preview-deputy .wujiang-char-img {
+  left: -4%;
+  right: auto;
+  width: 67px;
+  border-radius: 0 4.6% 8% 0;
+}
+
+.dz-guozhan-select .dz-gz-preview .wujiang-char-img[data-loutou] {
+  clip-path: none;
+  -webkit-clip-path: none;
+}
+
+/* 露头标记可能被千幻保留；只有真的加载了露头素材才抬高。 */
+.dz-guozhan-select .dz-gz-preview .wujiang-char-img[data-loutou]:is([style*='/ssloutou/'], [style*='/dcloutou/']) {
+  height: 110%;
+  clip-path: polygon(0 10%, 7% 3%, 20% 0, 80% 0, 94% 3%, 100% 10%, 100% 100%, 0 100%);
+}
+
+/* 露头图只在自身图层向上伸出。名字、势力和勾玉独立定位。 */
+.dz-guozhan-select .dz-gz-preview .wujiang-char-frame,
+.dz-guozhan-select .dz-gz-preview .wujiang-char-group,
+.dz-guozhan-select .dz-gz-preview-deputy .wujiang-char-hpArea {
+  display: none;
+}
+
+.dz-guozhan-select .dz-gz-preview .wujiang-char-name,
+.dz-guozhan-select .dz-gz-faction {
+  position: absolute;
+  z-index: 3;
+  left: 4%;
+  width: 22%;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  text-align: center;
+  font: clamp(9px, 2.15cqh, 25px)/1 shousha, serif;
+  color: #e4e9e2;
+  text-shadow: 0 1px 2px #151a22;
+  pointer-events: none;
+}
+
+.dz-guozhan-select .dz-gz-faction {
+  top: 5.5%;
+  left: 6%;
+  width: 22%;
+  height: 10.5%;
+  background: center/contain no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-preview .wujiang-char-name {
+  top: 16%;
+  left: 4%;
+  display: block;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: normal;
+  max-height: 48%;
+  font-size: large;
+}
+
+.dz-guozhan-select .dz-gz-preview .wujiang-char-name br {
+  display: none;
+}
+
+/* 副将名：去掉底色块，直接竖排居中在主副将交界处 */
+.dz-guozhan-select .dz-gz-preview-deputy .wujiang-char-name {
+  left: -14%;
+  width: 24%;
+  font-size: large;
+  text-shadow: upright;
+  white-space: normal;
+  writing-mode: vertical-rl;
+}
+
+.dz-guozhan-select .dz-gz-preview-main .wujiang-char-hpArea {
+  position: absolute;
+  z-index: 3;
+  left: 7.5%;
+  bottom: 3%;
+  width: 20%;
+  height: 38%;
+  pointer-events: none;
+}
+
+/* 分隔条原图为 28×221，按高度等比缩放（auto 100%），不再横向压扁；整体在中缝垂直居中。 */
+.dz-guozhan-select .dz-gz-divider {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  left: 96.8px;
+  top: 50%;
+  height: 97%;
+  width: 15%;
+  transform: translate(-50%, -50%);
+  background: url('../image/guozhan/game_gz_sep_unknow.png') center/auto 100% no-repeat;
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='wei'] .dz-gz-divider {
+  background-image: url('../image/guozhan/game_gz_sep_wei.png');
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='shu'] .dz-gz-divider {
+  background-image: url('../image/guozhan/game_gz_sep_shu.png');
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='wu'] .dz-gz-divider {
+  background-image: url('../image/guozhan/game_gz_sep_wu.png');
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='qun'] .dz-gz-divider {
+  background-image: url('../image/guozhan/game_gz_sep_qun.png');
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='ye'] .dz-gz-divider {
+  background-image: url('../image/guozhan/game_gz_sep_ye.png');
+}
+
+.dz-guozhan-select .dz-gz-pair[data-group='jin'] .dz-gz-divider {
+  background-image: url('../image/guozhan/game_gz_sep_ye.png');
+}
+
+.dz-guozhan-select .dz-okBtn {
+  position: absolute;
+  left: 65%;
+  top: 60%;
+  width: 16cqh;
+  height: 16cqh;
+  background: url('../image/chooseCharacter/game_btn_ok.png') center/contain no-repeat;
+  cursor: pointer;
+}
+
+/* 文字颜色与八向描边复用军争/对决选将页的 .dz-text-shadow-ss2 */
+.dz-guozhan-select .dz-gz-tip {
+  position: absolute;
+  /* 锚定在缩放后的卡面下方，避免矮窗口被卡面盖住 */
+  top: calc(54% + 224px * var(--dz-gz-pair-scale, 1) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(18px, 3.2cqh, 32px);
+  white-space: nowrap;
+}
+
+.dz-guozhan-select [role='button']:focus-visible {
+  outline: 2px solid #ffe4a1;
+  outline-offset: 3px;
+}
+
+/* 保留原生换将/自由选将等控制入口。 */
+body.dz-guozhan-choosing #control,
+body.dz-guozhan-choosing #dui-controls {
+  z-index: 9;
+}
+
+body.dz-guozhan-choosing #confirm {
+  visibility: hidden;
+}
+
 /* 自由选将：分包横向滚动，右侧固定搜索入口。 */
-.dz-free-select-header > .kdiv {
+.dz-free-select-header>.kdiv {
   flex: 1;
   min-width: 0;
 }
+
 .dz-free-select-search {
   position: relative;
   flex: 0 0 140px;
@@ -15,6 +488,7 @@
   background: url('../image/btn/warr_search_btn.png') no-repeat center/contain;
   cursor: pointer;
 }
+
 .dz-free-select-search:focus-visible {
   outline: 2px solid #e6d69d;
   outline-offset: -2px;
@@ -30,6 +504,7 @@
   align-items: center;
   justify-content: center;
 }
+
 .dz-version-panel {
   position: relative;
   width: 92%;
@@ -37,6 +512,7 @@
   overflow: auto;
   text-align: center;
 }
+
 .dz-version-cards {
   position: relative;
   display: flex;
@@ -45,6 +521,7 @@
   gap: 32px 24px;
   padding: 24px 12px;
 }
+
 .dz-version-cards .wujiang-char-base-back {
   position: relative;
   flex: 0 0 150px;
@@ -53,29 +530,36 @@
   text-align: left;
   cursor: pointer;
 }
+
 .dz-version-cards .wujiang-char-frame {
   left: 0;
   top: 0;
 }
+
 .dz-version-opening .dz-version-panel,
 .dz-version-closing .dz-version-panel {
   overflow: visible;
 }
+
 .dz-version-opening .wujiang-char-base-back,
 .dz-version-closing .wujiang-char-base-back {
   pointer-events: none;
   will-change: transform;
 }
+
 .dz-version-cards .wujiang-char-base-back:hover {
   filter: brightness(1.15);
 }
+
 .dz-version-cards.dz-version-has-locked {
   row-gap: 82px;
   padding-bottom: 76px;
 }
+
 .dz-version-locked .wujiang-char-img {
   filter: grayscale(1);
 }
+
 .dz-version-not-open {
   position: absolute;
   z-index: 5;
@@ -86,6 +570,7 @@
   pointer-events: none;
   background: url('../image/banChar/game_mark_not_open.png') no-repeat center/contain;
 }
+
 .dz-version-enable {
   position: absolute;
   top: calc(100% + 6px);
@@ -110,6 +595,7 @@
   text-shadow: 0 1px 2px #505638;
   cursor: pointer;
 }
+
 .dz-version-opening .dz-version-enable,
 .dz-version-closing .dz-version-enable {
   visibility: hidden;
@@ -118,6 +604,7 @@
 .dz-free-select-entry[role='button'] {
   cursor: pointer;
 }
+
 .dz-free-select-entry[role='button']:hover,
 .dz-free-select-entry[role='button']:focus-visible {
   color: #ead7ac;
@@ -344,7 +831,7 @@
 .wujiang-char-hpArea {
   display: flex;
   flex-direction: column-reverse;
-  width: 14%;
+  width: 12%;
   height: 60%;
   left: 3.5%;
   bottom: 3%;
@@ -361,7 +848,7 @@
 }
 
 /* 只收紧连续勾玉，数字血量和护甲不受影响。 */
-.wujiang-char-hpImg + .wujiang-char-hpImg {
+.wujiang-char-hpImg+.wujiang-char-hpImg {
   margin-bottom: -5%;
 }
 
@@ -531,7 +1018,9 @@
   pointer-events: none;
 }
 
-.dz-versus-select .dz_sel_identity_tip { bottom: 5% !important; }
+.dz-versus-select .dz_sel_identity_tip {
+  bottom: 5% !important;
+}
 
 /* 座次图：龙队黄牌、虎队绿牌，牌面为龙虎字 + 号位 */
 .dz-versus-select .dz_little_map_bg .dz_little_map_figs {
@@ -540,20 +1029,61 @@
   height: 43px;
   flex: none;
 }
-.dz-versus-select .map_fig[data-team='dragon'] { background-image: url('../image/chooseCharacter/little_map_fig2.png'); }
-.dz-versus-select .map_fig[data-team='tiger'] { background-image: url('../image/chooseCharacter/little_map_fig3.png'); }
-.dz-versus-select .dz_little_map_figs .dz_text { margin-top: 5px; font-size: 14px; line-height: 16px; }
-.dz-versus-select .dz_little_map_ID_cont { width: 80%; }
-.dz-versus-select .dz_little_map_ID_cont > .dz_sel_identity { font-size: 24px; }
-.dz-versus-select .dz_sel_identity[data-team='dragon'] { color: #f0d45c; --text-color: #5c4a08; }
-.dz-versus-select .dz_sel_identity[data-team='tiger'] { color: #7ecc78; --text-color: #25a149; }
+
+.dz-versus-select .map_fig[data-team='dragon'] {
+  background-image: url('../image/chooseCharacter/little_map_fig2.png');
+}
+
+.dz-versus-select .map_fig[data-team='tiger'] {
+  background-image: url('../image/chooseCharacter/little_map_fig3.png');
+}
+
+.dz-versus-select .dz_little_map_figs .dz_text {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 16px;
+}
+
+.dz-versus-select .dz_little_map_ID_cont {
+  width: 80%;
+}
+
+.dz-versus-select .dz_little_map_ID_cont>.dz_sel_identity {
+  font-size: 24px;
+}
+
+.dz-versus-select .dz_sel_identity[data-team='dragon'] {
+  color: #f0d45c;
+  --text-color: #5c4a08;
+}
+
+.dz-versus-select .dz_sel_identity[data-team='tiger'] {
+  color: #7ecc78;
+  --text-color: #25a149;
+}
 
 /* 替补模式为两行留出空间，避免大卡和推荐按钮挡住候选武将。 */
-.dz-versus-select.has-reserve .tt-show-char-area { top: 5% !important; }
-.dz-versus-select.has-reserve .dz_game_sel_chr_listx { top: 43% !important; height: 120px !important; }
-.dz-versus-select.has-reserve .dz_game_sel_chr_listx + .dz_game_sel_chr_listx { top: 69% !important; }
-.dz-versus-select.has-reserve .jj-char-base-back { width: 88px; height: 88px; }
-.dz-versus-select.has-reserve .dz_sel_identity_tip { bottom: 2% !important; }
+.dz-versus-select.has-reserve .tt-show-char-area {
+  top: 5% !important;
+}
+
+.dz-versus-select.has-reserve .dz_game_sel_chr_listx {
+  top: 43% !important;
+  height: 120px !important;
+}
+
+.dz-versus-select.has-reserve .dz_game_sel_chr_listx+.dz_game_sel_chr_listx {
+  top: 69% !important;
+}
+
+.dz-versus-select.has-reserve .jj-char-base-back {
+  width: 88px;
+  height: 88px;
+}
+
+.dz-versus-select.has-reserve .dz_sel_identity_tip {
+  bottom: 2% !important;
+}
 
 .tt-show-char-area {
   position: absolute;
@@ -835,18 +1365,22 @@
   display: inline-block;
   vertical-align: baseline;
 }
+
 .dz-doudizhu-order[role='button'] {
   cursor: pointer;
 }
+
 .dz-doudizhu-order-menu {
   position: static;
   display: inline-block;
   vertical-align: baseline;
   white-space: nowrap;
 }
+
 .dz-doudizhu-order-menu[hidden] {
   display: none;
 }
+
 .dz-doudizhu-order-menu button {
   position: relative;
   margin: 0 5px;
@@ -858,13 +1392,16 @@
   font-family: shousha;
   cursor: pointer;
 }
+
 .dz-doudizhu-order-menu button:hover {
   filter: brightness(1.2);
 }
+
 .dz-doudizhu-tip .dz-doudizhu-order[data-role='farmer'] {
   color: #7ecc78;
   --text-color: #25a149;
 }
+
 .dz-doudizhu-tip .dz-doudizhu-order[data-role='landlord'] {
   color: #efa35c;
   --text-color: #9b4b21;
@@ -1031,7 +1568,7 @@
 }
 
 /*右手队友手牌*/
-.dz-teammate-handcards > .handdisplays {
+.dz-teammate-handcards>.handdisplays {
   display: none !important;
 }
 

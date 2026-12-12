@@ -346,7 +346,7 @@ class WujiangPage {
 			name: charName(c.id),
 			faction: charGroup(c.id),
 			secgroup: groups.length > 1 ? groups : null,
-			avatar: asset('image/character/' + c.id + '.jpg'),
+			avatar: asset('image/character/' + (dzxy.getCharArtName ? dzxy.getCharArtName(c.id) : c.id) + '.jpg'),
 			// 卡框：image/char_small_border 里拆好的整张 176x234 图（见 cardFrameUrl），铺满整张卡
 			frameImage: cardFrameUrl(charGroup(c.id), groups, c.id),
 			// 品质角标：只给史诗/精品挂图，其余档不显示（见 RARITY_BADGE）。

@@ -3,6 +3,7 @@ import dzxy from "./class/Dzxy.js";
 import { banChar } from "./class/Banchar.js";
 import { ChooseChar_mod } from "./class/ChooseChar_mod.js";
 import { ChooseChar } from "./class/ChooseChar.js";
+import { installGuozhanChoose } from "./class/ChooseChar_guozhan.js";
 import { PWGrade, GradeImg } from "./class/PWGrade.js";
 import { skinPage } from "./class/Char_skin.js";
 import { wujiangPage } from "./class/Wujiang_page.js";
@@ -16,6 +17,7 @@ game.import("extension", function () {
     content: function (config, pack) {
       banChar.checkReload();
       ChooseChar_mod.modify();
+      installGuozhanChoose();
       PWGrade.addSkill();
       PWGrade.pushGameOver();
 
@@ -138,6 +140,11 @@ game.import("extension", function () {
       chooseChar_identity: {
         name: "身份场美化",
         init: false,
+      },
+      chooseChar_guozhan: {
+        name: "国战选将美化",
+        init: true,
+        intro: "上方选择候选武将，下方按顺序展示主将和副将，点击已选武将可取消。重启生效。",
       },
       chooseChar_doudizhu: {
         name: "斗地主-休闲&欢乐美化",

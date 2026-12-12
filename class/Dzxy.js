@@ -548,12 +548,14 @@ class Dzxy extends Predzxy {
 	}
 	/**
 	 * 获取武将露头图的查找名
-	 * 规则同十周年UI：img属性 > trashBin中的character引用 > 武将ID
+	 * img属性 > trashBin中的character引用 > 国战共用原画名 > 武将ID
+	 * 只跟随这名武将实际显示的立绘，不跨同名版本取图
 	 * @param {string} ID 武将ID
 	 * @returns {string[]}
 	 */
 	getCharLoutouNames(ID) {
 		let names = [];
+		let explicitArt = false;
 		let parseName = ref => {
 			if (typeof ref != 'string') return null;
 			if (ref.startsWith('character:')) return ref.slice(10);
@@ -563,30 +565,46 @@ class Dzxy extends Predzxy {
 		let char = lib.character?.[ID] || this.character[ID];
 		if (char?.img) {
 			let name = parseName(char.img);
-			if (name) names.push(name);
+			if (name) {
+				names.push(name);
+				explicitArt = true;
+			}
 		}
 		if (Array.isArray(char?.trashBin)) {
 			for (let item of char.trashBin) {
 				if (typeof item != 'string') continue;
 				let name = parseName(item.startsWith('img:') ? item.slice(4) : item);
-				if (name && !names.includes(name)) names.push(name);
-			}
-		}
-		//同一武将的其他版本（手杀/OL/新服…）共用一套露头图
-		let replaceMap = window.noname_character_replace;
-		if (replaceMap) {
-			for (let key in replaceMap) {
-				let group = replaceMap[key];
-				if (!Array.isArray(group) || !group.includes(ID)) continue;
-				for (let alias of group) {
-					if (names.length >= 8) break;
-					if (!names.includes(alias)) names.push(alias);
+				if (name) {
+					explicitArt = true;
+					if (!names.includes(name)) names.push(name);
 				}
-				break;
 			}
 		}
+		//显式指定了立绘（img/trashBin）时，露头就只按那张立绘找，找不到宁可不用，
+		//也不能再用国战名或武将ID兜底，否则会出现立绘是界夏侯惇、露头是夏侯惇这种错位。
+		if (explicitArt) return names;
+		//未配置独立国战原画的武将共用去掉 gz_ 前缀的素材（如 gz_liubei -> liubei）。
+		let hasGuozhanSkin = char?.hasSkinInGuozhan || char?.trashBin?.includes('gzskin') || char?.[4]?.includes('gzskin');
+		if (ID.startsWith('gz_') && char && !hasGuozhanSkin) {
+			let name = ID.startsWith('gz_shibing') ? ID.slice(3, 11) : ID.slice(3);
+			if (!names.includes(name)) names.push(name);
+		}
+		//露头图必须和这张卡实际显示的立绘对应，查找名到此为止。
+		//不能再用 lib.characterReplace 的同名版本兜底：族/经典/OL 等有自己原画的武将
+		//会被换成同组另一版的脸（族荀彧显示成荀彧、经典孙权显示成标孙权）。
+		//没有同名露头素材时返回 null，由调用方回退到武将自己的原画。
 		if (!names.includes(ID)) names.push(ID);
 		return names;
+	}
+	/**
+	 * 武将卡实际显示的立绘名，规则与本体 setBackground 一致：
+	 * img/trashBin 显式引用 > 国战共用原画名 > 武将ID。
+	 * 武将界面用它取基础立绘，保证和露头图始终是同一张。
+	 * @param {string} ID 武将ID
+	 * @returns {string}
+	 */
+	getCharArtName(ID) {
+		return this.getCharLoutouNames(ID)[0] || ID;
 	}
 	/**
 	 * 查找武将界面的露头图

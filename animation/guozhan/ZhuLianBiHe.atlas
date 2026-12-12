@@ -1,0 +1,90 @@
+
+ZhuLianBiHe.png
+size: 1024,736
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Bi111
+  rotate: false
+  xy: 2, 2
+  size: 77, 152
+  orig: 77, 152
+  offset: 0, 0
+  index: -1
+zhulianhebizi001_00
+  rotate: false
+  xy: 83, 2
+  size: 512, 160
+  orig: 512, 160
+  offset: 0, 0
+  index: -1
+zhulianhebizi001_01
+  rotate: false
+  xy: 2, 166
+  size: 512, 160
+  orig: 512, 160
+  offset: 0, 0
+  index: -1
+zhulianhebizi001
+  rotate: false
+  xy: 518, 166
+  size: 443, 131
+  orig: 443, 131
+  offset: 0, 0
+  index: -1
+zlbh_00
+  rotate: false
+  xy: 2, 330
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
+zlbh_01
+  rotate: false
+  xy: 206, 330
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
+zlbh_02
+  rotate: false
+  xy: 410, 330
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
+zlbh_03
+  rotate: false
+  xy: 614, 330
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
+zlbh_04
+  rotate: false
+  xy: 818, 330
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
+zlbh_05
+  rotate: false
+  xy: 2, 534
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
+zlbh_06
+  rotate: false
+  xy: 206, 534
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
+zlbh_07
+  rotate: false
+  xy: 410, 534
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
