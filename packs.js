@@ -355,6 +355,59 @@ export const NEW_PACKS = {
             },
         },
     },
+    guozhan: {
+        name: "国战",
+        groups: {
+            junzhu: {
+                name: "国战君主武将组",
+                list: ["juncaocao", "junliubei", "junsunquan", "junyuanshao", "juncaopi", "junliushan", "junsunce", "jundongzhuo", "", ""],
+            },
+            guozhan1: {
+                name: "国战武将组1",
+                list: ["gz_guanyu", "gz_zhangfei", "gz_ganning", "gz_diaochan", "gz_lvbu", "gz_sunshangxiang", "gz_liubei", "gz_lvmeng", "gz_simayi", "gz_xiahoudun"],
+            },
+            guozhan2: {
+                name: "国战武将组2",
+                list: ["gz_zhenji", "gz_caocao", "gz_huangyueying", "gz_zhugeliang", "gz_guojia", "gz_xuzhu", "gz_huatuo", "gz_zhangliao", "gz_machao", "gz_weiyan"],
+            },
+            guozhan3: {
+                name: "国战武将组3",
+                list: ["gz_huangzhong", "gz_kongrong", "gz_jiling", "gz_ganfuren", "gz_xiaoqiao", "gz_zhangjiao", "gz_caoren", "gz_xiahouyuan", "gz_zhoutai", "gz_yuejin"], 
+            },
+            guozhan4: {
+                name: "国战武将组4",
+                list: ["gz_xunyu", "gz_sp_zhugeliang", "gz_yanwen", "gz_re_yuanshao", "gz_dianwei", "gz_pangtong", "gz_re_taishici", "gz_pangde", "gz_dingfeng", "gz_panfeng"],
+            },
+            guozhan5: {
+                name: "国战武将组5",
+                list: ["gz_xuhuang", "gz_tianfeng", "gz_jiaxu", "gz_caopi", "gz_sunjian", "gz_zhurong", "gz_menghuo", "gz_re_lusu", "gz_mateng", "gz_zoushi"],
+            },
+            guozhan6: {
+                name: "国战武将组6",
+                list: ["gz_sunquan", "gz_mb_luxun", "gz_daqiao", "gz_liushan", "gz_zhaoyun", "gz_zhangzhang", "gz_caiwenji", "gz_zhanghe", "gz_huanggai", "gz_zhouyu"],
+            },
+            guozhan7: {
+                name: "国战武将组7",
+                list: ["gz_dongzhao", "gz_re_xushu", "gz_wujing", "gz_yanbaihu", "gz_tangzi", "gz_mengda", "gz_zhanglu", "gz_mifangfushiren", "gz_liuqi", "gz_shixie"],
+            },
+            guozhan8: {
+                name: "国战武将组8",
+                list: ["gz_re_lidian", "gz_sunce", "gz_sp_dongzhuo", "gz_lingtong", "gz_zangba", "gz_madai", "gz_mifuren", "gz_chendong", "gz_zhangren", "gz_xunyou"],
+            },
+            guozhan9: {
+                name: "国战武将组9",
+                list: ["gz_hetaihou", "gz_dengai", "gz_caohong", "gz_jiangwei", "gz_jiangfei", "gz_xusheng", "gz_jiangqing", "gz_yuji", "gz_sp_duyu", "gz_bianfuren"],
+            },
+            guozhan10: {
+                name: "国战武将组10",
+                list: ["gz_masu", "gz_fazheng", "gz_xiahouba", "gz_zuoci", "gz_shamoke", "gz_lvfan", "gz_liqueguosi", "gz_lukang", "gz_simazhao", "gz_panjun"],
+            },
+            guozhan11: {
+                name: "未分武将组",
+                list: ["gz_wuguotai", "gz_cuimao", "gz_dongcheng", "gz_tw_xiahoushang", "gz_yujin", "gz_liaohua", "zhoufang", "liwei", "gz_old_huaxiong", "gz_gongsunzan"],
+            },
+        },
+    },
 };
 
 /** 不在 NEW_PACKS 里的原装包是否清空（避免旧分组残留） */

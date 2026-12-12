@@ -98,6 +98,18 @@ function syncSelectableCharacters(assignedPack, stockCharacterIds, snapshot) {
 		allowed.add(id);
 	}
 
+	// 模式自带的武将包（如国战的 mode_guozhan / 应变篇）不属于手杀分包。
+	// 手杀分包里已有的武将仍按分包开关处理；只保留模式独有、不在任何手杀分包里的武将，
+	// 否则关闭手杀国战分包后，这些武将仍会出现在选将池里。
+	const modePack = lib.characterPack?.[`mode_${lib.config.mode}`];
+	if (modePack) {
+		for (const id of Object.keys(modePack)) {
+			if (!assignedPack.has(id)) {
+				allowed.add(id);
+			}
+		}
+	}
+
 	let removed = 0;
 	for (const id of stockCharacterIds) {
 		if (allowed.has(id)) continue;

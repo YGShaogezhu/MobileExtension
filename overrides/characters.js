@@ -132,6 +132,92 @@ export const CHARACTER_OVERRIDES = {
 		group: "wu",
 		assign: { doubleGroup: [] },
 	},	
+	// 国战
+	gz_guanyu: {
+		assign: {
+			hasSkinInGuozhan: false,
+		},
+	},
+	gz_xiahoudun: {
+		assign: {
+			img: "image/character/re_xiahoudun.jpg",
+		},
+	},
+	gz_sunshangxiang: {
+		assign: {
+			hasSkinInGuozhan: false,
+		},
+	},
+	gz_zhangliao: {
+		assign: {
+			img: "image/character/re_zhangliao.jpg",
+		},
+	},
+	gz_machao: {
+		assign: {
+			img: "image/character/re_machao.jpg",
+		},
+	},
+	gz_huatuo: {
+		assign: {
+			img: "image/character/re_huatuo.jpg",
+		},
+	},
+	gz_weiyan: {
+		assign: {
+			img: "image/character/re_weiyan.jpg",
+		},
+	},
+	gz_huangzhong: {
+		assign: {
+			hasSkinInGuozhan: false,
+		},
+	},
+	gz_xiahouyuan: {
+		assign: {
+			hasSkinInGuozhan: false,
+		},
+	},
+	gz_dianwei: {
+		assign: {
+			hasSkinInGuozhan: false,
+		},
+	},
+	gz_re_taishici: {
+		assign: {
+			img: "image/character/taishici.jpg",
+		},
+	},
+	gz_sunjian: {
+		assign: {
+			hasSkinInGuozhan: false,
+		},
+	},
+	gz_zhurong: {
+		assign: {
+			doubleGroup: [],
+		},
+	},
+	gz_menghuo: {
+		assign: {
+			doubleGroup: [],
+		},
+	},
+	gz_mb_luxun: {
+		assign: {
+			img: "image/character/luxun.jpg",
+		},
+	},
+	gz_huanggai: {
+		assign: {
+			img: "image/character/re_huanggai.jpg",
+		},
+	},
+	gz_liaohua: {
+		assign: {
+			img: "image/character/re_liaohua.jpg",
+		},
+	},
 };
 
 function normalizeCreatedInfo(info) {
