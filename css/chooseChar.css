@@ -833,8 +833,8 @@ body.dz-guozhan-choosing #confirm {
   flex-direction: column-reverse;
   width: 12%;
   height: 60%;
-  left: 3.5%;
-  bottom: 3%;
+  left: 5%;
+  bottom: 4%;
   align-items: center;
   font-family: 'shousha';
   font-size: 18px;
@@ -842,8 +842,7 @@ body.dz-guozhan-choosing #confirm {
 
 .wujiang-char-hpImg {
   position: relative;
-  /* 图案与实际占位一起缩小，避免缩放后留下过大的竖向空隙。 */
-  padding: 42%;
+  padding: 50%;
   background: url('../image/chooseCharacter/game_blood_gray.png') no-repeat center/contain;
 }
 
@@ -1473,6 +1472,7 @@ body.dz-guozhan-choosing #confirm {
 
 .dz_little_map_ID_cont>.dz_sel_identity {
   width: 100%;
+  font-size: 24px;
 }
 
 .dz_little_map_figs {
@@ -1537,6 +1537,78 @@ body.dz-guozhan-choosing #confirm {
   margin-top: 10px;
   width: 100%;
   height: auto;
+}
+
+/* 主公牌面：上行“主”，下行为座次/距离 */
+.dz_little_map_figs>.map_fig>.dz_text.dz-lord {
+  margin-top: 1px;
+  line-height: 1;
+}
+
+/* 军争座次图：紧凑弧形座位，右下角固定为自己。 */
+.dz-identity-map {
+  width: 170px;
+  height: 100px;
+}
+
+.dz-identity-map .dz_little_map_figs {
+  width: 22px;
+  height: 33px;
+}
+
+.dz-identity-map>.dz_little_map_figs {
+  right: 1px;
+  bottom: 3px;
+}
+
+.dz-identity-map .dz_little_map_figs_other {
+  width: calc(100% - 6px);
+  left: 6px;
+  top: 4px;
+}
+
+.dz-identity-map .dz_little_map_ID_cont {
+  height: 23px;
+  bottom: 0;
+}
+
+.dz-identity-map .dz_little_map_ID_cont>.dz_sel_identity {
+  font-size: 16px;
+  line-height: 23px;
+  text-shadow: 0 1px 1px #29271e;
+}
+
+.dz-identity-map .dz_sel_identity[data-identity='zhu'] { color: #c65a52; }
+.dz-identity-map .dz_sel_identity[data-identity='zhong'] { color: #d3aa61; }
+.dz-identity-map .dz_sel_identity[data-identity='fan'] { color: #80ae54; }
+.dz-identity-map .dz_sel_identity[data-identity='nei'] { color: #aa81cd; }
+
+.dz-identity-map .dz_little_map_figs .dz_text {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 16px;
+  color: #b7a079;
+  text-shadow: -1px 0 1px #221b12, 1px 0 1px #221b12,
+    0 -1px 1px #221b12, 0 1px 1px #221b12;
+}
+
+.dz-identity-map .map_fig.dz-gray {
+  filter: none;
+  background-image: none;
+}
+
+.dz-identity-map .map_fig.dz-gray::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../image/chooseCharacter/little_map_fig2.png') center / 100% 100%;
+  filter: grayscale(1);
+}
+
+.dz-identity-map .dz_little_map_figs>.map_fig>.dz_text.dz-lord {
+  margin-top: 1px;
+  color: #d2cbc0;
+  line-height: 14px;
 }
 
 /*龙队*/

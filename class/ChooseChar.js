@@ -41,7 +41,7 @@ export class Character2 extends DBtn {
     }
     // 开启武将露头：只作用于斗转自己的武将界面（局内归十周年UI，选将与设置列表归千幻）
     // 不提前用 isOriginCharArt 拦截：卡面实际显示原画时才替换，显示真实皮肤图时 applyCharLoutouImage 会自己跳过
-    if (dzxy.getCF('charLoutou')) {
+    if (typeof this.ID === 'string' && this.ID.length > 0 && dzxy.getCF('charLoutou')) {
       dzxy.applyCharLoutouImage(this.charImg, this.ID);
     }
     // this.charImg.qhly_origin_setBackground?.(this.ID, 'character') || this.charImg.setBackground(this.ID, 'character');
@@ -593,9 +593,9 @@ export class ChooseChar {
   }
   /**右上角地图 */
   createMap() {
-    let mapbg = ui.create.div('.dz_little_map_bg', this.bigBg);
+    let mapbg = ui.create.div('.dz_little_map_bg.dz-identity-map', this.bigBg);
     mapbg.textArea = ui.create.div('.dz_little_map_ID_cont.dz-wcenter', mapbg);
-    mapbg.textEle = ui.create.div('.dz_sel_identity', get.translation(game.me.identity + '2'), mapbg.textArea);
+    mapbg.textEle = ui.create.div('.dz_sel_identity', `我(${get.translation(game.me.identity + '2')})`, mapbg.textArea);
     mapbg.textEle.setAttribute('data-identity', game.me.identity);
 
     mapbg.figs = ui.create.div('.dz_little_map_figs', mapbg);
@@ -608,9 +608,8 @@ export class ChooseChar {
       mapbg.figs.classList.toggle('active');
     });
     mapbg.fig = ui.create.div('.map_fig', mapbg.figs);
-    mapbg.fig.setAttribute('data-identity', game.me.identity);
     mapbg.fig.text = ui.create.div('.dz_text.dz-text-shadow-ss2', mapbg.fig);
-    mapbg.fig.text.innerHTML = get.distance(game.zhu, game.me, 'absolute') + 1;
+    this.fillMapFig(mapbg.fig, game.me);
 
     // 选座位
     let setting = this.dialog.querySelectorAll('.add-setting'), td;
@@ -638,6 +637,11 @@ export class ChooseChar {
     let other = ui.create.div('.dz_little_map_figs_other', this.mapbg);
     this.mapbg.other = other;
     let players = game.players.slice().remove(game.me);
+    const identityMap = this.mapbg.classList.contains('dz-identity-map');
+    // 从自己的下家起排序，再反向绘制：左侧上家，右侧下家。
+    if (identityMap) {
+      players.sort((a, b) => get.distance(game.me, a, 'absolute') - get.distance(game.me, b, 'absolute'));
+    }
     let middle = (players.length - 1) / 2;
     let odd = players.length % 2 == 0 ? false : true;
 
@@ -667,17 +671,35 @@ export class ChooseChar {
           else if (i == 1 || i == players.length - 2) { top = 7; outside = 0; }
           break;
       }
-      figs.style.top = `${top}px`;
+      figs.style.top = `${identityMap ? Math.round(top * 0.85) : top}px`;
       if (i < middle) figs.style.left = `${outside}px`;
       else figs.style.left = `${-outside}px`;
 
       figs.fig = ui.create.div('.map_fig', figs);
-      if (players[i] != game.zhu) figs.fig.classList.add('dz-gray');
-      figs.text = ui.create.div('.dz_text.dz-text-shadow-ss2', figs.fig);
-      figs.text.innerHTML = get.distance(game.zhu, players[i], "absolute") + 1;
+      figs.fig.text = figs.text = ui.create.div('.dz_text.dz-text-shadow-ss2', figs.fig);
+      this.fillMapFig(figs.fig, players[i]);
       figs.player = players[i];
     }
     return other;
+  }
+  /**座次图单张牌：身份已知时按身份换牌面，主公额外标注“主” */
+  fillMapFig(fig, player) {
+    if (player == game.zhu || player == game.me || player.identityShown || _status.identityShown) {
+      if (['zhu', 'zhong', 'fan', 'nei'].includes(player.identity)) {
+        fig.setAttribute('data-identity', player.identity);
+      }
+    }
+    else {
+      fig.classList.add('dz-gray');
+    }
+    const distance = get.distance(game.zhu, player, 'absolute') + 1;
+    if (player == game.zhu) {
+      fig.text.classList.add('dz-lord');
+      fig.text.innerHTML = `主<br>${distance}`;
+    }
+    else {
+      fig.text.innerHTML = String(distance);
+    }
   }
   /**主界面的技能偏移 */
   tipoffset1 = [90, 50];
@@ -1799,7 +1821,9 @@ export class ChooseChar_versus extends ChooseChar {
     for (let i of seatTexts) {
       const dragon = i.player.side === _status.firstAct.side;
       i.fig.classList.remove('dz-gray');
+      i.fig.removeAttribute('data-identity');
       i.fig.dataset.team = dragon ? 'dragon' : 'tiger';
+      i.text.classList.remove('dz-lord');
       i.text.innerHTML = `${dragon ? '龙' : '虎'}<br>${get.distance(_status.firstAct, i.player, "absolute") + 1}`;
     }
   }

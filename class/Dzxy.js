@@ -554,6 +554,8 @@ class Dzxy extends Predzxy {
 	 * @returns {string[]}
 	 */
 	getCharLoutouNames(ID) {
+		// 选将页的空占位卡没有武将 ID，不参与素材查找。
+		if (typeof ID !== 'string' || ID.length === 0) return [];
 		let names = [];
 		let explicitArt = false;
 		let parseName = ref => {
@@ -612,6 +614,7 @@ class Dzxy extends Predzxy {
 	 * @returns {Promise<{path: string, loutou: string} | null>}
 	 */
 	async getCharLoutouImage(ID) {
+		if (typeof ID !== 'string' || ID.length === 0) return null;
 		if (Object.prototype.hasOwnProperty.call(this.charLoutouCache, ID)) return this.charLoutouCache[ID];
 		let files = await this.loadCharLoutouFiles();
 		let names = this.getCharLoutouNames(ID);
@@ -684,6 +687,7 @@ class Dzxy extends Predzxy {
 	 * @returns {Promise<boolean>}
 	 */
 	async applyCharLoutouImage(node, ID) {
+		if (!node || typeof ID !== 'string' || ID.length === 0) return false;
 		let loutou = await this.getCharLoutouImage(ID);
 		if (!loutou || !node) return false;
 		let apply = () => {
